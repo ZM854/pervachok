@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>Перемещает игрока по плоскости относительно поворота камеры.</summary>
-[RequireComponent(typeof(PlayerInputReader), typeof(CharacterController))]
+[RequireComponent(typeof(PlayerInputReader), typeof(CharacterController), typeof(PlayerStamina))]
 public sealed class PlayerMovement : MonoBehaviour
 {
     [SerializeField, Min(0f)]
@@ -12,9 +12,10 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private PlayerInputReader inputReader;
     private CharacterController controller;
+    private PlayerStamina stamina;
     private bool sprintAllowed = true;
 
-    /// <summary>Показывает, выбрана ли скорость бега на текущем шаге.</summary>
+    /// <summary>Показывает, была ли скорость бега применена хотя бы к части текущего шага.</summary>
     public bool IsSprinting { get; private set; }
 
     /// <summary>Фактическая скорость на плоскости с учётом столкновений.</summary>
@@ -30,24 +31,35 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         inputReader = GetComponent<PlayerInputReader>();
         controller = GetComponent<CharacterController>();
+        stamina = GetComponent<PlayerStamina>();
     }
 
     private void Update()
     {
         Vector2 input = Vector2.ClampMagnitude(inputReader.Move, 1f);
         float deltaTime = Time.deltaTime;
-        IsSprinting =
-            deltaTime > 0f && input != Vector2.zero && sprintAllowed && inputReader.SprintHeld;
+        IsSprinting = false;
         HorizontalVelocity = Vector3.zero;
 
-        if (input == Vector2.zero || deltaTime <= 0f)
+        if (deltaTime <= 0f)
+            return;
+
+        bool hasDirection = input != Vector2.zero;
+        float sprintTime = stamina.Advance(
+            deltaTime,
+            hasDirection && sprintAllowed && inputReader.SprintHeld,
+            inputReader.SprintPressed
+        );
+        IsSprinting = sprintTime > 0f;
+
+        if (!hasDirection)
             return;
 
         Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
         Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
-        float speed = IsSprinting ? sprintSpeed : walkSpeed;
+        float distance = sprintSpeed * sprintTime + walkSpeed * (deltaTime - sprintTime);
         Vector3 start = transform.position;
-        controller.Move(direction * (speed * deltaTime));
+        controller.Move(direction * distance);
         Vector3 displacement = transform.position - start;
         displacement.y = 0f;
         HorizontalVelocity = displacement / deltaTime;

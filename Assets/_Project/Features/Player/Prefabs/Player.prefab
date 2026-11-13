@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 3780086701222937645}
   - component: {fileID: 8631696932494776011}
   - component: {fileID: 488076328144367884}
+  - component: {fileID: 7710928013668900150}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -175,3 +176,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   walkSpeed: 2.2
+  sprintSpeed: 4
+--- !u!114 &7710928013668900150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3814658749614759767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: beda2d6b9a87c234bb0c9377fd03fe85, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maximumStamina: 100
+  sprintDrainPerSecond: 15
+  recoveryPerSecond: 10
+  breathHoldRecoveryPerSecond: 3
+  sprintUnlockThreshold: 20
