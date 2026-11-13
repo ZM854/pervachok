@@ -17,6 +17,9 @@ public sealed class PlayerBreathHold : MonoBehaviour
     /// <summary>Оставшееся время активной задержки в секундах.</summary>
     public float RemainingHoldTime { get; private set; }
 
+    /// <summary>Оставшееся время восстановления дыхания в секундах.</summary>
+    public float RemainingCooldownTime => cooldownRemaining;
+
     /// <summary>Показывает, можно ли начать задержку новым нажатием.</summary>
     public bool IsReady => !IsHoldingBreath && cooldownRemaining <= 0f;
 
