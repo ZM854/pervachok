@@ -2,6 +2,7 @@ using UnityEngine;
 
 /// <summary>Перемещает игрока по плоскости относительно поворота камеры.</summary>
 [RequireComponent(typeof(PlayerInputReader), typeof(CharacterController), typeof(PlayerStamina))]
+[RequireComponent(typeof(PlayerBreathHold))]
 public sealed class PlayerMovement : MonoBehaviour
 {
     [SerializeField, Min(0f)]
@@ -13,7 +14,16 @@ public sealed class PlayerMovement : MonoBehaviour
     private PlayerInputReader inputReader;
     private CharacterController controller;
     private PlayerStamina stamina;
+    private PlayerBreathHold breathHold;
     private bool sprintAllowed = true;
+
+    /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
+    public bool CanSprint =>
+        isActiveAndEnabled
+        && sprintAllowed
+        && stamina != null
+        && stamina.CanSprint
+        && !breathHold.IsHoldingBreath;
 
     /// <summary>Показывает, была ли скорость бега применена хотя бы к части текущего шага.</summary>
     public bool IsSprinting { get; private set; }
@@ -31,6 +41,7 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         inputReader = GetComponent<PlayerInputReader>();
         controller = GetComponent<CharacterController>();
+        breathHold = GetComponent<PlayerBreathHold>();
         stamina = GetComponent<PlayerStamina>();
     }
 
@@ -44,11 +55,28 @@ public sealed class PlayerMovement : MonoBehaviour
         if (deltaTime <= 0f)
             return;
 
+        float heldTime = breathHold.Advance(
+            deltaTime,
+            inputReader.HoldBreathHeld,
+            inputReader.HoldBreathPressed
+        );
+        if (heldTime > 0f)
+            stamina.Advance(
+                heldTime,
+                sprintRequested: false,
+                sprintPressed: false,
+                isHoldingBreath: true
+            );
+
+        float movementTime = deltaTime - heldTime;
+        if (movementTime <= 0f)
+            return;
+
         bool hasDirection = input != Vector2.zero;
         float sprintTime = stamina.Advance(
-            deltaTime,
+            movementTime,
             hasDirection && sprintAllowed && inputReader.SprintHeld,
-            inputReader.SprintPressed
+            heldTime == 0f && inputReader.SprintPressed
         );
         IsSprinting = sprintTime > 0f;
 
@@ -57,7 +85,7 @@ public sealed class PlayerMovement : MonoBehaviour
 
         Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
         Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
-        float distance = sprintSpeed * sprintTime + walkSpeed * (deltaTime - sprintTime);
+        float distance = sprintSpeed * sprintTime + walkSpeed * (movementTime - sprintTime);
         Vector3 start = transform.position;
         controller.Move(direction * distance);
         Vector3 displacement = transform.position - start;

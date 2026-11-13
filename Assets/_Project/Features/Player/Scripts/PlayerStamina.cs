@@ -26,6 +26,14 @@ public sealed class PlayerStamina : MonoBehaviour
     /// <summary>Максимальный запас стамины из настроек игрока.</summary>
     public float MaximumStamina => maximumStamina;
 
+    /// <summary>Показывает, позволяет ли запас стамины начать бег.</summary>
+    internal bool CanSprint =>
+        CurrentStamina > 0f
+        && (
+            !requiresNewSprintPress
+            || CurrentStamina >= Mathf.Min(sprintUnlockThreshold, maximumStamina)
+        );
+
     private void Awake()
     {
         CurrentStamina = maximumStamina;
@@ -39,11 +47,7 @@ public sealed class PlayerStamina : MonoBehaviour
         bool isHoldingBreath = false
     )
     {
-        if (
-            requiresNewSprintPress
-            && sprintPressed
-            && CurrentStamina >= Mathf.Min(sprintUnlockThreshold, maximumStamina)
-        )
+        if (sprintPressed && !isHoldingBreath && CanSprint)
             requiresNewSprintPress = false;
 
         float sprintTime = 0f;

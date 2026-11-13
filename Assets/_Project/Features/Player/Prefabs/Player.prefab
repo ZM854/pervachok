@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 8631696932494776011}
   - component: {fileID: 488076328144367884}
   - component: {fileID: 7710928013668900150}
+  - component: {fileID: 4597243186792115503}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -194,3 +195,17 @@ MonoBehaviour:
   recoveryPerSecond: 10
   breathHoldRecoveryPerSecond: 3
   sprintUnlockThreshold: 20
+--- !u!114 &4597243186792115503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3814658749614759767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3817eb8b819d4eb095217d6cb945f2b4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBreathHold
+  holdDuration: 5
+  cooldownDuration: 2
