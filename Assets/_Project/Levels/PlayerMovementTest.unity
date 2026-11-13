@@ -1048,9 +1048,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
   target: {fileID: 1137271755}
   mouseSensitivity: 0.15
+  verticalSensitivity: 0.15
   focusHeight: 1.45
-  distance: 3.2
-  heightAboveFocus: 0.95
+  distance: 3.3380383
+  initialPitch: 16.534838
+  minimumPitch: -20
+  maximumPitch: 55
 --- !u!114 &1137271755 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3780086701222937645, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
