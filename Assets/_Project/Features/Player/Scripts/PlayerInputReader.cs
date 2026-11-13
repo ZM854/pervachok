@@ -32,6 +32,9 @@ public sealed class PlayerInputReader : MonoBehaviour
 
     public bool HoldBreathPressed => CanReadInput && holdBreathAction.WasPressedThisFrame();
 
+    /// <summary>Показывает, отпускали ли кнопку задержки дыхания в текущем кадре.</summary>
+    public bool HoldBreathReleased => CanReadInput && holdBreathAction.WasReleasedThisFrame();
+
     public bool InteractPressed => CanReadInput && interactAction.WasPressedThisFrame();
 
     private void OnEnable()
@@ -45,14 +48,14 @@ public sealed class PlayerInputReader : MonoBehaviour
         InputActionAsset actions = InputSystem.actions;
         if (actions == null)
         {
-            Debug.LogError("Assign the project-wide Input Actions asset before using PlayerInputReader.", this);
+            Debug.LogError(
+                "Assign the project-wide Input Actions asset before using PlayerInputReader.",
+                this
+            );
             return;
         }
 
-        InputActionMap playerMap = actions.FindActionMap(
-            "Player",
-            throwIfNotFound: true
-        );
+        InputActionMap playerMap = actions.FindActionMap("Player", throwIfNotFound: true);
 
         lookAction = playerMap.FindAction("Look", throwIfNotFound: true);
         sprintAction = playerMap.FindAction("Sprint", throwIfNotFound: true);

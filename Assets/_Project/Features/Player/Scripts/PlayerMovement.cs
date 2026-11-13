@@ -58,7 +58,8 @@ public sealed class PlayerMovement : MonoBehaviour
         float heldTime = breathHold.Advance(
             deltaTime,
             inputReader.HoldBreathHeld,
-            inputReader.HoldBreathPressed
+            inputReader.HoldBreathPressed,
+            inputReader.HoldBreathReleased
         );
         if (heldTime > 0f)
             stamina.Advance(

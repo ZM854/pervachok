@@ -24,9 +24,9 @@ public sealed class PlayerBreathHold : MonoBehaviour
     public bool IsReady => !IsHoldingBreath && cooldownRemaining <= 0f;
 
     /// <summary>Обновляет таймеры и возвращает часть шага с задержанным дыханием в секундах.</summary>
-    internal float Advance(float deltaTime, bool held, bool pressed)
+    internal float Advance(float deltaTime, bool held, bool pressed, bool released)
     {
-        if (!held && IsHoldingBreath)
+        if (IsHoldingBreath && (!held || released))
         {
             RemainingHoldTime = 0f;
             cooldownRemaining = cooldownDuration;
