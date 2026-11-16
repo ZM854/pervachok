@@ -30,6 +30,21 @@ public sealed class MazeLayout : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// Ищет маршрут с наименьшей суммой весов и возвращает проходы от начальной области к целевой.
+    /// В одной области маршрут пуст, а расстояние равно нулю.
+    /// Если маршрута нет, возвращает false, пустой список и бесконечное расстояние.
+    /// </summary>
+    public bool TryFindRoute(
+        MazeArea start,
+        MazeArea target,
+        out IReadOnlyList<MazePassage> route,
+        out float distance
+    )
+    {
+        return MazeRouteSearch.TryFind(areas, passages, start, target, out route, out distance);
+    }
+
     private void OnDrawGizmosSelected()
     {
         Color previous = Gizmos.color;
