@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Ведёт объект по опорным точкам областей и проходам лабиринта.</summary>
+/// <summary>Ведёт капсулу монстра по проверенным участкам между проёмами лабиринта.</summary>
 [DefaultExecutionOrder(20)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
 public sealed class MazeRouteFollower : MonoBehaviour
 {
     private const float ArrivalDistance = 0.015f;
+    private const float DoorwayArrivalDistance = 0.001f;
+    private const float BlockedRouteRetryDelay = 0.2f;
 
     [SerializeField]
     private MazeLayout layout;
@@ -15,43 +17,36 @@ public sealed class MazeRouteFollower : MonoBehaviour
     [SerializeField, Min(0f)]
     private float speed = 3.5f;
 
-    private readonly List<Vector3> waypoints = new();
+    private readonly List<MazeNavigationPlanner.Waypoint> route = new();
     private CharacterController controller;
-    private MazeArea routeArea;
-    private MazeArea routeTargetArea;
+    private MazeNavigationPlanner planner;
+    private MazeArea plannedGoalArea;
+    private Vector3 plannedGoal;
+    private Vector3 lastPosition;
     private int nextWaypoint;
     private Vector3 destination;
     private bool hasDestination;
-    private bool passStartingWaypoint;
+    private float retryAt;
     private float? speedOverride;
 
-    /// <summary>Показывает, связан ли графом текущий участок с областью цели.</summary>
-    public bool HasRoute { get; private set; }
+    /// <summary>Показывает, построен ли физически проходимый путь к цели.</summary>
+    public bool HasRoute => route.Count > 0;
 
-    /// <summary>Показывает, достигнута ли конечная точка после прохождения маршрута.</summary>
-    public bool HasArrived
-    {
-        get
-        {
-            if (!HasRoute || nextWaypoint < waypoints.Count)
-                return false;
-
-            Vector3 offset = destination - transform.position;
-            offset.y = 0f;
-            return offset.sqrMagnitude <= ArrivalDistance * ArrivalDistance;
-        }
-    }
+    /// <summary>Показывает, достигнута ли конечная точка пути.</summary>
+    public bool HasArrived => HasRoute && nextWaypoint == route.Count;
 
     /// <summary>Задаёт мировую позицию цели. Движение происходит по горизонтальной плоскости.</summary>
     public void SetDestination(Vector3 position)
     {
-        SetDestination(position, passStartingWaypoint: true);
+        destination = position;
+        hasDestination = true;
     }
 
-    /// <summary>Продолжает движение к опорной точке или через проход впереди.</summary>
+    /// <summary>Продолжает движение к опорной точке или через проходимый проём впереди.</summary>
     internal void ContinueForward()
     {
-        MazeArea current = layout.FindArea(transform.position);
+        Vector3 position = transform.position;
+        MazeArea current = layout.FindArea(position);
         if (current == null)
         {
             ClearDestination();
@@ -59,10 +54,15 @@ public sealed class MazeRouteFollower : MonoBehaviour
         }
 
         Vector3 next = current.Waypoint;
+        MazePassage nextPassage = null;
+        MazeArea goalArea = current;
         float bestAlignment = Mathf.Max(0f, GetForwardAlignment(next));
+        if (bestAlignment > 0f && !planner.IsSegmentClear(position, next))
+            bestAlignment = 0f;
+
         foreach (MazePassage passage in layout.Passages)
         {
-            if (passage == null || !passage.IsTraversable)
+            if (passage?.Point == null)
                 continue;
 
             MazeArea neighbor = passage.GetOtherArea(current);
@@ -70,41 +70,45 @@ public sealed class MazeRouteFollower : MonoBehaviour
                 continue;
 
             Vector3 entrance = passage.Point.position;
+            Vector3 portalOffset = entrance - position;
+            portalOffset.y = 0f;
             float alignment = GetForwardAlignment(entrance);
-            if ((entrance - transform.position).sqrMagnitude <= ArrivalDistance * ArrivalDistance)
+            if (portalOffset.sqrMagnitude <= DoorwayArrivalDistance * DoorwayArrivalDistance)
                 alignment = GetForwardAlignment(neighbor.Waypoint);
 
-            // Путь к соседней точке должен действительно начинаться с выбранного прохода.
             if (
                 alignment <= bestAlignment
-                || !layout.TryFindRoute(current, neighbor, out var route, out _)
-                || route.Count != 1
-                || route[0] != passage
+                || !planner.IsSegmentClear(position, entrance)
+                || !planner.IsSegmentClear(entrance, neighbor.Waypoint)
             )
                 continue;
 
             next = neighbor.Waypoint;
+            nextPassage = passage;
+            goalArea = neighbor;
             bestAlignment = alignment;
         }
 
-        if (bestAlignment > 0f)
-            SetDestination(next, passStartingWaypoint: false);
-        else
+        if (bestAlignment <= 0f)
+        {
             ClearDestination();
-    }
+            return;
+        }
 
-    private void SetDestination(Vector3 position, bool passStartingWaypoint)
-    {
-        destination = position;
-        hasDestination = true;
-        this.passStartingWaypoint = passStartingWaypoint;
+        SetDestination(next);
+        ResetRoute();
+        plannedGoal = next;
+        plannedGoalArea = goalArea;
+        if (nextPassage != null)
+            route.Add(new MazeNavigationPlanner.Waypoint(nextPassage.Point.position, nextPassage));
+        route.Add(new MazeNavigationPlanner.Waypoint(next));
     }
 
     private float GetForwardAlignment(Vector3 point)
     {
         Vector3 offset = point - transform.position;
         offset.y = 0f;
-        return offset.sqrMagnitude > ArrivalDistance * ArrivalDistance
+        return offset.sqrMagnitude > DoorwayArrivalDistance * DoorwayArrivalDistance
             ? Vector3.Dot(transform.forward, offset.normalized)
             : 0f;
     }
@@ -125,6 +129,7 @@ public sealed class MazeRouteFollower : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        lastPosition = transform.position;
     }
 
     private void OnDisable()
@@ -137,79 +142,105 @@ public sealed class MazeRouteFollower : MonoBehaviour
         if (!hasDestination || layout == null)
             return;
 
-        MazeArea current = layout.FindArea(transform.position);
-        MazeArea target = layout.FindArea(destination);
-        if (current != routeArea || target != routeTargetArea)
-            RebuildRoute(current, target);
+        planner ??= new MazeNavigationPlanner(layout, controller);
+        Vector3 position = transform.position;
+        bool movedExternally = position != lastPosition;
+        if (movedExternally || !HasRoute || destination != plannedGoal)
+            UpdateRoute(position, movedExternally);
 
         if (HasRoute)
             Advance((speedOverride ?? speed) * Time.deltaTime);
+
+        lastPosition = transform.position;
     }
 
-    private void RebuildRoute(MazeArea current, MazeArea target)
+    private void UpdateRoute(Vector3 position, bool movedExternally)
     {
-        bool enteredArea =
-            routeArea != null
-            && current != routeArea
-            && (passStartingWaypoint || target == routeTargetArea);
-        routeArea = current;
-        routeTargetArea = target;
-        waypoints.Clear();
-        nextWaypoint = 0;
-        HasRoute = layout.TryFindRoute(current, target, out var passages, out _);
-        if (!HasRoute)
+        MazeArea goalArea = layout.FindArea(destination);
+        bool canReuseRoute = !movedExternally && goalArea == plannedGoalArea;
+        if (canReuseRoute && !HasRoute && Time.time < retryAt)
             return;
 
-        // После смены области доводим объект от прохода до её опорной точки.
-        if (enteredArea || (passStartingWaypoint && passages.Count > 0))
-            waypoints.Add(current.Waypoint);
-
-        foreach (MazePassage passage in passages)
+        if (!planner.TryGetReachableGoal(destination, goalArea, out Vector3 goal))
         {
-            waypoints.Add(passage.Point.position);
-            current = passage.GetOtherArea(current);
-            waypoints.Add(current.Waypoint);
+            ResetRoute();
+            plannedGoalArea = goalArea;
+            retryAt = Time.time + BlockedRouteRetryDelay;
+            return;
         }
+
+        if (canReuseRoute && HasRoute)
+        {
+            // Смена конечной точки внутри области сохраняет уже пройденные проёмы.
+            int last = route.Count - 1;
+            Vector3 from = nextWaypoint < last ? route[last - 1].Position : position;
+            if (planner.IsSegmentClear(from, goal))
+            {
+                route[last] = new MazeNavigationPlanner.Waypoint(goal);
+                nextWaypoint = Mathf.Min(nextWaypoint, last);
+                plannedGoal = destination;
+                return;
+            }
+        }
+
+        ResetRoute();
+        plannedGoal = destination;
+        plannedGoalArea = goalArea;
+        if (!planner.TryBuildRoute(position, layout.FindArea(position), goal, goalArea, route))
+            retryAt = Time.time + BlockedRouteRetryDelay;
     }
 
     private void Advance(float availableDistance)
     {
-        while (availableDistance > 0f)
+        while (nextWaypoint < route.Count && availableDistance > 0f)
         {
-            bool followingWaypoints = nextWaypoint < waypoints.Count;
-            Vector3 target = followingWaypoints ? waypoints[nextWaypoint] : destination;
-            Vector3 offset = target - transform.position;
+            var point = route[nextWaypoint];
+            float tolerance = point.Passage != null ? DoorwayArrivalDistance : ArrivalDistance;
+            Vector3 before = transform.position;
+            Vector3 offset = point.Position - before;
             offset.y = 0f;
             float distance = offset.magnitude;
-            if (distance <= ArrivalDistance)
+            if (distance <= tolerance)
             {
-                if (!followingWaypoints)
-                    return;
-
                 nextWaypoint++;
                 continue;
             }
 
             float step = Mathf.Min(distance, availableDistance);
-            Vector3 direction = offset / distance;
-            transform.forward = direction;
-            controller.Move(direction * step);
+            CollisionFlags collisions = controller.Move(offset / distance * step);
             availableDistance -= step;
 
-            // При столкновении ждём следующий кадр вместо повторных попыток в этом же кадре.
-            offset = target - transform.position;
+            Vector3 position = transform.position;
+            Vector3 movement = position - before;
+            movement.y = 0f;
+            if (movement.sqrMagnitude > 0.00000001f)
+                transform.forward = movement.normalized;
+
+            offset = point.Position - position;
             offset.y = 0f;
-            if (offset.sqrMagnitude > ArrivalDistance * ArrivalDistance)
-                return;
+            if (offset.sqrMagnitude <= tolerance * tolerance)
+            {
+                nextWaypoint++;
+                continue;
+            }
+
+            if (
+                (collisions & CollisionFlags.Sides) != 0
+                && !planner.IsSegmentClear(position, point.Position)
+            )
+            {
+                ResetRoute();
+                retryAt = Time.time + BlockedRouteRetryDelay;
+            }
+
+            return;
         }
     }
 
     private void ResetRoute()
     {
-        routeArea = null;
-        routeTargetArea = null;
-        HasRoute = false;
-        waypoints.Clear();
+        route.Clear();
         nextWaypoint = 0;
+        retryAt = 0f;
     }
 }
