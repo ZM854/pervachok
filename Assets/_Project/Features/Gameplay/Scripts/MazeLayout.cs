@@ -98,4 +98,11 @@ public sealed class MazePassage
 
     /// <summary>Стоимость прохода в условных единицах акустического расстояния.</summary>
     public float Weight => weight;
+
+    internal bool IsTraversable => point != null && weight > 0f && !float.IsInfinity(weight);
+
+    internal MazeArea GetOtherArea(MazeArea area) =>
+        first == area ? second
+        : second == area ? first
+        : null;
 }

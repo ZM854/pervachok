@@ -25,6 +25,20 @@ public sealed class MazeRouteFollower : MonoBehaviour
     /// <summary>Показывает, связан ли графом текущий участок с областью цели.</summary>
     public bool HasRoute { get; private set; }
 
+    /// <summary>Показывает, достигнута ли конечная точка после прохождения маршрута.</summary>
+    public bool HasArrived
+    {
+        get
+        {
+            if (!HasRoute || nextWaypoint < waypoints.Count)
+                return false;
+
+            Vector3 offset = destination - transform.position;
+            offset.y = 0f;
+            return offset.sqrMagnitude <= ArrivalDistance * ArrivalDistance;
+        }
+    }
+
     /// <summary>Задаёт мировую позицию цели. Движение происходит по горизонтальной плоскости.</summary>
     public void SetDestination(Vector3 position)
     {
@@ -81,7 +95,7 @@ public sealed class MazeRouteFollower : MonoBehaviour
         foreach (MazePassage passage in passages)
         {
             waypoints.Add(passage.Point.position);
-            current = passage.First == current ? passage.Second : passage.First;
+            current = passage.GetOtherArea(current);
             waypoints.Add(current.Waypoint);
         }
     }

@@ -44,17 +44,10 @@ internal static class MazeRouteSearch
 
             foreach (MazePassage passage in passages)
             {
-                if (
-                    passage?.Point == null
-                    || !(passage.Weight > 0f)
-                    || float.IsInfinity(passage.Weight)
-                )
+                if (passage == null || !passage.IsTraversable)
                     continue;
 
-                MazeArea neighbor =
-                    passage.First == current ? passage.Second
-                    : passage.Second == current ? passage.First
-                    : null;
+                MazeArea neighbor = passage.GetOtherArea(current);
                 if (neighbor == null)
                     continue;
 
