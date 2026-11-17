@@ -6,17 +6,23 @@ using UnityEngine;
 internal sealed class MazeNavigationPlanner
 {
     private const float ContactTolerance = 0.002f;
+    internal const float CrossingTolerance = 0.0001f;
 
     internal readonly struct Waypoint
     {
         internal Vector3 Position { get; }
         internal MazePassage Passage { get; }
+        private MazeArea EntryArea { get; }
 
-        internal Waypoint(Vector3 position, MazePassage passage = null)
+        internal Waypoint(Vector3 position, MazePassage passage = null, MazeArea entryArea = null)
         {
             Position = position;
             Passage = passage;
+            EntryArea = entryArea;
         }
+
+        internal bool IsAcross(Vector3 position) =>
+            Passage.GetSignedDistance(EntryArea, position) > CrossingTolerance;
     }
 
     private readonly struct Node
@@ -32,10 +38,12 @@ internal sealed class MazeNavigationPlanner
             Second = second;
         }
 
-        internal bool SharesArea(Node other) =>
-            First == other.First
-            || First == other.Second
-            || (Second != null && (Second == other.First || Second == other.Second));
+        internal MazeArea SharedArea(Node other)
+        {
+            if (First == other.First || First == other.Second)
+                return First;
+            return Second == other.First || Second == other.Second ? Second : null;
+        }
     }
 
     private const int StartIndex = 0;
@@ -151,6 +159,7 @@ internal sealed class MazeNavigationPlanner
         distances[StartIndex] = 0f;
         var settled = new bool[nodes.Count];
         var previous = new int[nodes.Count];
+        var segmentAreas = new MazeArea[nodes.Count];
 
         // Проём принадлежит обеим областям. Рёбра внутри области проверяются размером капсулы.
         for (int current = StartIndex; current != GoalIndex; )
@@ -164,7 +173,8 @@ internal sealed class MazeNavigationPlanner
                     continue;
 
                 Node to = nodes[i];
-                if (from.SharesArea(to))
+                MazeArea shared = from.SharedArea(to);
+                if (shared != null)
                 {
                     Vector3 step = to.Point.Position - from.Point.Position;
                     step.y = 0f;
@@ -176,6 +186,7 @@ internal sealed class MazeNavigationPlanner
                     {
                         distances[i] = candidate;
                         previous[i] = current;
+                        segmentAreas[i] = shared;
                     }
                 }
 
@@ -192,8 +203,23 @@ internal sealed class MazeNavigationPlanner
             current = closest;
         }
 
+        MazeArea outgoingArea = null;
         for (int i = GoalIndex; i != StartIndex; i = previous[i])
-            route.Add(nodes[i].Point);
+        {
+            Waypoint point = nodes[i].Point;
+            MazeArea incomingArea = segmentAreas[i];
+            var crossing = new Waypoint(point.Position, point.Passage, incomingArea);
+            // У центра проёма можно повернуть внутри одной области или закончить путь на границе.
+            if (
+                point.Passage != null
+                && incomingArea != outgoingArea
+                && crossing.IsAcross(route[^1].Position)
+            )
+                route.Add(crossing);
+            else
+                route.Add(new Waypoint(point.Position));
+            outgoingArea = incomingArea;
+        }
         route.Reverse();
         return true;
     }

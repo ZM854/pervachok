@@ -12029,7 +12029,6 @@ GameObject:
   - component: {fileID: 1630320667}
   - component: {fileID: 1630320666}
   - component: {fileID: 1630320665}
-  - component: {fileID: 1630320664}
   - component: {fileID: 1630320668}
   m_Layer: 0
   m_Name: Monster
@@ -12054,19 +12053,6 @@ Transform:
   - {fileID: 1112194224}
   m_Father: {fileID: 865836421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1630320664
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1630320662}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15a018b694a73f546a5b0c66af50d312, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::MonsterApproach
-  approachRadius: 3
 --- !u!114 &1630320665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15096,8 +15082,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d8ff3f3ae2bbe2498cd40f04ffcd40b, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::MonsterChase
-  chaseSpeed: 4.6
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterBehaviour
+  approachRadius: 3
+  chaseSpeed: 3.2
   captureDistance: 0.9
   runPastDuration: 1.5
 --- !u!1660057539 &9223372036854775807

@@ -6,6 +6,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class MazeLayout : MonoBehaviour
 {
+    internal const float DoorwayAreaMargin = 0.12f;
+
     [SerializeField]
     private MazeArea[] areas = Array.Empty<MazeArea>();
 
@@ -28,6 +30,41 @@ public sealed class MazeLayout : MonoBehaviour
         }
 
         return null;
+    }
+
+    /// <summary>Сохраняет предыдущую область в узкой полосе рядом с границей проёма.</summary>
+    internal MazeArea FindStableArea(Vector3 position, MazeArea previous)
+    {
+        MazeArea area = FindArea(position);
+        MazePassage passage = FindPassage(previous, area, position);
+        return
+            passage != null
+            && Mathf.Abs(passage.GetSignedDistance(previous, position)) <= DoorwayAreaMargin
+            ? previous
+            : area;
+    }
+
+    internal MazePassage FindPassage(MazeArea from, MazeArea to, Vector3 position)
+    {
+        if (from == null || to == null || from == to)
+            return null;
+
+        MazePassage nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (MazePassage passage in passages)
+        {
+            if (passage?.Point == null || passage.GetOtherArea(from) != to)
+                continue;
+
+            float distance = (passage.Point.position - position).sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearest = passage;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     /// <summary>
@@ -100,6 +137,15 @@ public sealed class MazePassage
     public float Weight => weight;
 
     internal bool IsTraversable => point != null && weight > 0f && !float.IsInfinity(weight);
+
+    internal Vector3 GetExitNormal(MazeArea from)
+    {
+        Vector3 normal = first.GetOutwardNormal(point.position);
+        return from == first ? normal : -normal;
+    }
+
+    internal float GetSignedDistance(MazeArea from, Vector3 position) =>
+        Vector3.Dot(position - point.position, GetExitNormal(from));
 
     internal MazeArea GetOtherArea(MazeArea area) =>
         first == area ? second

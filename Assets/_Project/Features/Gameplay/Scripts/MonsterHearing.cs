@@ -13,6 +13,7 @@ public sealed class MonsterHearing : MonoBehaviour
 
     private MazeArea lastListenerArea;
     private MazeArea lastSourceArea;
+    private MazeArea currentArea;
     private float acousticDistance;
 
     /// <summary>Передаёт услышанный сигнал в момент его получения.</summary>
@@ -22,8 +23,12 @@ public sealed class MonsterHearing : MonoBehaviour
 
     internal PlayerNoiseEmitter PlayerNoise => playerNoise;
 
+    /// <summary>Возвращает устойчивую область монстра для слуха и приближения.</summary>
+    internal MazeArea CurrentArea => currentArea;
+
     private void OnEnable()
     {
+        UpdateArea();
         if (playerNoise != null)
             playerNoise.NoiseEmitted += Hear;
     }
@@ -35,6 +40,19 @@ public sealed class MonsterHearing : MonoBehaviour
 
         lastListenerArea = null;
         lastSourceArea = null;
+        currentArea = null;
+    }
+
+    private void LateUpdate()
+    {
+        // Область обновляется после движения, даже когда игрок задерживает дыхание.
+        UpdateArea();
+    }
+
+    private void UpdateArea()
+    {
+        currentArea =
+            layout != null ? layout.FindStableArea(transform.position, currentArea) : null;
     }
 
     private void Hear(MazeNoise noise)
@@ -42,7 +60,8 @@ public sealed class MonsterHearing : MonoBehaviour
         if (layout == null || noise.Area == null)
             return;
 
-        MazeArea listenerArea = layout.FindArea(transform.position);
+        UpdateArea();
+        MazeArea listenerArea = currentArea;
         if (listenerArea == null)
             return;
 
