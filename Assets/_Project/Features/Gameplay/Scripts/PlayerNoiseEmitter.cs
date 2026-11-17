@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>Передаёт игровые сигналы дыхания, шагов и взаимодействия игрока.</summary>
+[DefaultExecutionOrder(1)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(PlayerMovement), typeof(PlayerBreathHold))]
 public sealed class PlayerNoiseEmitter : MonoBehaviour
@@ -48,7 +49,7 @@ public sealed class PlayerNoiseEmitter : MonoBehaviour
         breathHold = GetComponent<PlayerBreathHold>();
     }
 
-    private void LateUpdate()
+    private void Update()
     {
         if (NoiseEmitted == null || layout == null)
             return;

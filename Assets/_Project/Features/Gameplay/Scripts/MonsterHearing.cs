@@ -20,6 +20,8 @@ public sealed class MonsterHearing : MonoBehaviour
 
     internal MazeLayout Layout => layout;
 
+    internal PlayerNoiseEmitter PlayerNoise => playerNoise;
+
     private void OnEnable()
     {
         if (playerNoise != null)

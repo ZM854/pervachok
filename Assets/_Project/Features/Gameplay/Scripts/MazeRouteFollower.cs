@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Ведёт объект по опорным точкам областей и проходам лабиринта.</summary>
+[DefaultExecutionOrder(20)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterController))]
 public sealed class MazeRouteFollower : MonoBehaviour
@@ -21,6 +22,7 @@ public sealed class MazeRouteFollower : MonoBehaviour
     private int nextWaypoint;
     private Vector3 destination;
     private bool hasDestination;
+    private float? speedOverride;
 
     /// <summary>Показывает, связан ли графом текущий участок с областью цели.</summary>
     public bool HasRoute { get; private set; }
@@ -53,6 +55,12 @@ public sealed class MazeRouteFollower : MonoBehaviour
         ResetRoute();
     }
 
+    /// <summary>Временно задаёт скорость. Значение null возвращает скорость из Inspector.</summary>
+    public void SetSpeedOverride(float? movementSpeed)
+    {
+        speedOverride = movementSpeed.HasValue ? Mathf.Max(0f, movementSpeed.Value) : null;
+    }
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -74,7 +82,7 @@ public sealed class MazeRouteFollower : MonoBehaviour
             RebuildRoute(current, target);
 
         if (HasRoute)
-            Advance(speed * Time.deltaTime);
+            Advance((speedOverride ?? speed) * Time.deltaTime);
     }
 
     private void RebuildRoute(MazeArea current, MazeArea target)

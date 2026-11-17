@@ -12030,6 +12030,7 @@ GameObject:
   - component: {fileID: 1630320666}
   - component: {fileID: 1630320665}
   - component: {fileID: 1630320664}
+  - component: {fileID: 1630320668}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -15084,6 +15085,20 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::MazeArea
   size: {x: 3.4, y: 4.4, z: 4.999999}
+--- !u!114 &1630320668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630320662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d8ff3f3ae2bbe2498cd40f04ffcd40b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterChase
+  chaseSpeed: 4.6
+  captureDistance: 0.9
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

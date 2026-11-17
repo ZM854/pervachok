@@ -15,6 +15,15 @@ public sealed class MonsterApproach : MonoBehaviour
     private MazeArea plannedFrom;
     private MazeArea plannedFor;
     private MazeArea previousPatrolArea;
+    private bool movementSuspended;
+
+    /// <summary>Приостанавливает выбор точек, сохраняя память о дыхании.</summary>
+    internal void SetMovementSuspended(bool suspended)
+    {
+        movementSuspended = suspended;
+        if (suspended)
+            ResetPlan();
+    }
 
     private void Awake()
     {
@@ -30,7 +39,14 @@ public sealed class MonsterApproach : MonoBehaviour
     private void OnDisable()
     {
         hearing.NoiseHeard -= RememberBreathing;
-        follower.ClearDestination();
+        if (!movementSuspended)
+            follower.ClearDestination();
+
+        ResetPlan();
+    }
+
+    private void ResetPlan()
+    {
         plannedFrom = null;
         plannedFor = null;
         previousPatrolArea = null;
@@ -45,7 +61,7 @@ public sealed class MonsterApproach : MonoBehaviour
     private void Update()
     {
         MazeLayout layout = hearing.Layout;
-        if (layout == null || lastHeardArea == null)
+        if (movementSuspended || layout == null || lastHeardArea == null)
             return;
 
         MazeArea current = layout.FindArea(transform.position);
