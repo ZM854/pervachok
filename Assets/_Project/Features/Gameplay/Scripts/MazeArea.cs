@@ -20,6 +20,20 @@ public sealed class MazeArea : MonoBehaviour
         return volume.Contains(transform.InverseTransformPoint(position));
     }
 
+    internal Vector3 GetOutwardNormal(Vector3 position)
+    {
+        Vector3 local = transform.InverseTransformPoint(position);
+        Vector3 scale = transform.lossyScale;
+        float xDistance = Mathf.Abs(size.x * 0.5f - Mathf.Abs(local.x)) * Mathf.Abs(scale.x);
+        float zDistance = Mathf.Abs(size.z * 0.5f - Mathf.Abs(local.z)) * Mathf.Abs(scale.z);
+        Vector3 normal =
+            xDistance <= zDistance
+                ? transform.right * Mathf.Sign(local.x)
+                : transform.forward * Mathf.Sign(local.z);
+        normal.y = 0f;
+        return normal.normalized;
+    }
+
     internal void DrawVolume()
     {
         Matrix4x4 previous = Gizmos.matrix;
