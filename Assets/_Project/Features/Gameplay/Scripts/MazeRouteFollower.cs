@@ -85,7 +85,11 @@ public sealed class MazeRouteFollower : MonoBehaviour
         Vector3 next = current.Waypoint;
         MazePassage nextPassage = null;
         MazeArea goalArea = current;
-        float bestAlignment = Mathf.Max(0f, GetForwardAlignment(next));
+        // Точка, уже достигнутая с допуском прибытия, не должна снова становиться целью пробега.
+        float bestAlignment =
+            HorizontalOffset(position, next).sqrMagnitude > ArrivalDistance * ArrivalDistance
+                ? Mathf.Max(0f, GetForwardAlignment(next))
+                : 0f;
         if (bestAlignment > 0f && !planner.IsSegmentClear(position, next))
             bestAlignment = 0f;
 
@@ -266,6 +270,18 @@ public sealed class MazeRouteFollower : MonoBehaviour
         {
             var point = route[nextWaypoint];
             Vector3 before = transform.position;
+            // После проёма поворот может стать доступным раньше, чем капсула дойдёт до опорной точки.
+            if (
+                point.Passage == null
+                && nextWaypoint + 1 < route.Count
+                && planner.IsSegmentClear(before, route[nextWaypoint + 1].Position)
+            )
+            {
+                segmentStart = before;
+                nextWaypoint++;
+                continue;
+            }
+
             if (ReachedWaypoint(point, before))
             {
                 CompleteWaypoint(point);

@@ -13,6 +13,7 @@ public sealed class MonsterBehaviour : MonoBehaviour
         Chasing,
         ReturningToLastPosition,
         RunningPastLastPosition,
+        CheckingLastHeardArea,
     }
 
     [SerializeField, Min(0f)]
@@ -31,8 +32,10 @@ public sealed class MonsterBehaviour : MonoBehaviour
     private MazeRouteFollower follower;
     private CharacterController monsterController;
     private CharacterController playerController;
+    private PlayerBreathHold playerBreathHold;
     private MazeNoise? heardAction;
-    private MazeArea heardBreathingArea;
+    private MazeArea lastActionArea;
+    private MazeArea approachAnchorArea;
     private MazeArea approachPlannedFrom;
     private MazeArea approachPlannedFor;
     private MazeArea previousPatrolArea;
@@ -53,7 +56,10 @@ public sealed class MonsterBehaviour : MonoBehaviour
         follower = GetComponent<MazeRouteFollower>();
         monsterController = GetComponent<CharacterController>();
         if (hearing.PlayerNoise != null)
+        {
             playerController = hearing.PlayerNoise.GetComponent<CharacterController>();
+            playerBreathHold = hearing.PlayerNoise.GetComponent<PlayerBreathHold>();
+        }
     }
 
     private void OnEnable()
@@ -65,14 +71,14 @@ public sealed class MonsterBehaviour : MonoBehaviour
     {
         hearing.NoiseHeard -= RememberNoise;
         heardAction = null;
-        heardBreathingArea = null;
+        approachAnchorArea = null;
         ReturnToApproach();
     }
 
     private void RememberNoise(MazeNoise noise)
     {
         if (noise.Kind == MazeNoiseKind.Breathing)
-            heardBreathingArea = noise.Area;
+            approachAnchorArea = noise.Area;
         else if (
             noise.Kind
             is MazeNoiseKind.Walking
@@ -88,12 +94,29 @@ public sealed class MonsterBehaviour : MonoBehaviour
         if (heardAction is MazeNoise noise)
         {
             heardAction = null;
-            if (phase == PursuitPhase.Approach)
+            lastActionArea = noise.Area;
+            if (!IsChasing)
                 follower.SetSpeedOverride(chaseSpeed);
 
             RestorePlayerCollision();
             phase = PursuitPhase.Chasing;
             follower.SetDestination(noise.Position, noise.Area);
+            return;
+        }
+
+        if (
+            phase is (PursuitPhase.Chasing or PursuitPhase.ReturningToLastPosition)
+            && playerBreathHold != null
+            && playerBreathHold.IsHoldingBreath
+        )
+        {
+            // При задержке дыхания остаётся ориентир на комнату, где прозвучало последнее действие.
+            phase = PursuitPhase.CheckingLastHeardArea;
+            approachAnchorArea = lastActionArea;
+            IgnorePlayerCollision();
+            follower.ClearDestination();
+            follower.SetSpeedOverride(null);
+            follower.SetDestination(lastActionArea.Waypoint, lastActionArea);
             return;
         }
 
@@ -112,23 +135,23 @@ public sealed class MonsterBehaviour : MonoBehaviour
     {
         MazeLayout layout = hearing.Layout;
         MazeArea current = hearing.CurrentArea;
-        if (layout == null || current == null || heardBreathingArea == null)
+        if (layout == null || current == null || approachAnchorArea == null)
             return;
 
         MazeRouteStatus status = follower.Status;
         if (
-            heardBreathingArea == approachPlannedFor
+            approachAnchorArea == approachPlannedFor
             && status != MazeRouteStatus.Arrived
             && (status != MazeRouteStatus.Idle || current == approachPlannedFrom)
         )
             return;
 
         approachPlannedFrom = current;
-        approachPlannedFor = heardBreathingArea;
+        approachPlannedFor = approachAnchorArea;
         MazeArea next = MonsterApproach.ChooseArea(
             layout,
             current,
-            heardBreathingArea,
+            approachAnchorArea,
             approachRadius,
             ref previousPatrolArea
         );
@@ -147,6 +170,10 @@ public sealed class MonsterBehaviour : MonoBehaviour
                 break;
             case PursuitPhase.ReturningToLastPosition:
                 CheckLastPositionArrival();
+                break;
+            case PursuitPhase.CheckingLastHeardArea:
+                if (follower.Status != MazeRouteStatus.Moving)
+                    ReturnToApproach();
                 break;
             case PursuitPhase.RunningPastLastPosition:
                 runPastTimeRemaining -= Time.deltaTime;
@@ -204,6 +231,7 @@ public sealed class MonsterBehaviour : MonoBehaviour
     {
         phase = PursuitPhase.Approach;
         runPastTimeRemaining = 0f;
+        lastActionArea = null;
         approachPlannedFrom = null;
         approachPlannedFor = null;
         previousPatrolArea = null;
