@@ -26,8 +26,8 @@ MonoBehaviour:
     m_path: Assets/_Project/Levels/MainMenu.unity
     m_guid: 4215701c46579e449b790956e3412ada
   - m_enabled: 1
-    m_path: Assets/_Project/Levels/MazeTest.unity
-    m_guid: b8afe97609131094e83bfb8f29cbafd2
+    m_path: Assets/_Project/Levels/Level01.unity
+    m_guid: 12e1286b537cd054bad0cf30b47978cd
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
