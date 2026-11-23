@@ -9,7 +9,7 @@ public sealed class MazeRouteDebugTarget : MonoBehaviour
 
     private void Update()
     {
-        if (follower != null)
+        if (Time.timeScale != 0f && follower != null)
             follower.SetDestination(transform.position);
     }
 

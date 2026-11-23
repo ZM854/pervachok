@@ -32,7 +32,7 @@ public sealed class PlayerNoiseEmitter : MonoBehaviour
     /// <summary>Создаёт разовый сигнал в текущей позиции после выполненного взаимодействия.</summary>
     public void EmitInteractionNoise()
     {
-        if (!isActiveAndEnabled || NoiseEmitted == null || layout == null)
+        if (Time.timeScale == 0f || !isActiveAndEnabled || NoiseEmitted == null || layout == null)
             return;
 
         Vector3 position = transform.position;
@@ -48,7 +48,7 @@ public sealed class PlayerNoiseEmitter : MonoBehaviour
 
     private void Update()
     {
-        if (layout == null)
+        if (Time.timeScale == 0f || layout == null)
             return;
 
         // PlayerMovement уже обработал задержку дыхания и столкновения в текущем кадре.

@@ -90,6 +90,9 @@ public sealed class MonsterBehaviour : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         // Шум публикуется после движения игрока. Маршрут монстра обновляется следом.
         if (heardAction is MazeNoise noise)
         {
@@ -163,6 +166,9 @@ public sealed class MonsterBehaviour : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         switch (phase)
         {
             case PursuitPhase.Chasing:

@@ -47,6 +47,9 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         Vector2 input = Vector2.ClampMagnitude(inputReader.Move, 1f);
         float deltaTime = Time.deltaTime;
         IsSprinting = false;
@@ -55,9 +58,13 @@ public sealed class PlayerMovement : MonoBehaviour
         if (deltaTime <= 0f)
             return;
 
+        // Пока ввод подавлен после перехода, сохраняем уже начатое удержание.
+        bool breathHeld =
+            inputReader.HoldBreathHeld
+            || (inputReader.IsSuppressingTransitionInput && breathHold.IsHoldingBreath);
         float heldTime = breathHold.Advance(
             deltaTime,
-            inputReader.HoldBreathHeld,
+            breathHeld,
             inputReader.HoldBreathPressed,
             inputReader.HoldBreathReleased
         );

@@ -181,7 +181,7 @@ public sealed class MazeRouteFollower : MonoBehaviour
 
     private void Update()
     {
-        if (!hasDestination || layout == null)
+        if (Time.timeScale == 0f || !hasDestination || layout == null)
             return;
 
         planner ??= new MazeNavigationPlanner(layout, controller);

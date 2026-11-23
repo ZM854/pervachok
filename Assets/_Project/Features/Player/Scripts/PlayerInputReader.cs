@@ -13,12 +13,14 @@ public sealed class PlayerInputReader : MonoBehaviour
     private bool applicationHasFocus;
     private int blockedThroughFrame = -1;
 
-    private bool CanReadInput =>
-        isActiveAndEnabled
-        && gameplayInputEnabled
-        && applicationHasFocus
-        && Time.frameCount > blockedThroughFrame
-        && moveAction != null;
+    private bool GameplayInputAvailable =>
+        isActiveAndEnabled && gameplayInputEnabled && applicationHasFocus && moveAction != null;
+
+    private bool CanReadInput => GameplayInputAvailable && Time.frameCount > blockedThroughFrame;
+
+    /// <summary>Ввод временно подавлен после возврата фокуса или возобновления игры.</summary>
+    internal bool IsSuppressingTransitionInput =>
+        GameplayInputAvailable && Time.frameCount <= blockedThroughFrame;
 
     public Vector2 Move => CanReadInput ? moveAction.ReadValue<Vector2>() : Vector2.zero;
 

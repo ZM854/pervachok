@@ -19,6 +19,7 @@
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
+/[Bb]uild.zip
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log
@@ -112,3 +113,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Unity editor scene recovery
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta

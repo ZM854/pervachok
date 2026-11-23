@@ -52,7 +52,7 @@ public sealed class ThirdPersonCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (target == null)
+        if (target == null || Time.timeScale == 0f)
             return;
 
         Transform player = target.transform;

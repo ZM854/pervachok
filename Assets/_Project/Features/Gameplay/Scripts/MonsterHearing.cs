@@ -45,6 +45,9 @@ public sealed class MonsterHearing : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         // Область обновляется после движения, даже когда игрок задерживает дыхание.
         UpdateArea();
     }
@@ -57,7 +60,7 @@ public sealed class MonsterHearing : MonoBehaviour
 
     private void Hear(MazeNoise noise)
     {
-        if (layout == null || noise.Area == null)
+        if (Time.timeScale == 0f || layout == null || noise.Area == null)
             return;
 
         UpdateArea();
