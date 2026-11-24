@@ -154,21 +154,21 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private bool IsDistracted =>
         CurrentState is State.MovingToDistraction or State.BreakingDistraction;
 
+    /// <summary>Измеряет полный маршрут до опоры без смены цели монстра.</summary>
+    public bool TryGetDistractionPathLength(Transform approach, out float distance)
+    {
+        distance = 0f;
+        if (!CanAcceptDistraction(approach))
+            return false;
+
+        navigation ??= new LevelMonsterNavigation(agent, environment);
+        return navigation.TryMeasurePathTo(approach.position, out distance);
+    }
+
     /// <summary>Переключает монстра на достижимый телевизор и принимает длительность его поломки.</summary>
     public bool TryDistract(Transform approach, float breakDuration)
     {
-        if (
-            !isActiveAndEnabled
-            || Time.timeScale == 0f
-            || environment == null
-            || !agent.isOnNavMesh
-            || hasCaughtPlayer
-            || IsDistracted
-            || approach == null
-            || !approach.gameObject.activeInHierarchy
-            || !(breakDuration >= 0f)
-            || float.IsInfinity(breakDuration)
-        )
+        if (!(breakDuration >= 0f) || float.IsInfinity(breakDuration) || !CanAcceptDistraction(approach))
             return false;
 
         navigation ??= new LevelMonsterNavigation(agent, environment);
@@ -183,6 +183,17 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         agent.speed = distractionSpeed;
         return true;
     }
+
+    private bool CanAcceptDistraction(Transform approach) =>
+        isActiveAndEnabled
+        && Time.timeScale > 0f
+        && environment != null
+        && agent != null
+        && agent.isOnNavMesh
+        && !hasCaughtPlayer
+        && !IsDistracted
+        && approach != null
+        && approach.gameObject.activeInHierarchy;
 
     private void Awake()
     {
@@ -199,6 +210,8 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void OnDisable()
     {
+        bool cancelledDistraction = IsDistracted;
+        Transform approach = distractionTarget;
         hearing.NoiseHeard -= HandleNoise;
         if (agent.isOnNavMesh)
             agent.ResetPath();
@@ -217,6 +230,8 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 #endif
         distractionTarget = null;
         suddenMoveBlockedUntil = 0f;
+        if (cancelledDistraction)
+            DistractionEnded?.Invoke(approach, false);
     }
 
     private void LateUpdate()

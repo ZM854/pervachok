@@ -126,7 +126,20 @@ internal sealed class LevelMonsterNavigation
     internal bool TryMoveToSound(Vector3 source) => TryMoveTo(source, out _);
 
     internal bool TryMoveTo(Vector3 position, out Vector3 destination) =>
-        geometry.TryProject(position, filter, out destination) && TrySetPath(destination);
+        TryCalculatePathTo(position, out destination) && agent.SetPath(path);
+
+    internal bool TryMeasurePathTo(Vector3 position, out float distance)
+    {
+        distance = 0f;
+        if (!TryCalculatePathTo(position, out _))
+            return false;
+
+        distance = MeasurePath(path.corners);
+        return true;
+    }
+
+    private bool TryCalculatePathTo(Vector3 position, out Vector3 destination) =>
+        geometry.TryProject(position, filter, out destination) && CalculatePath(destination);
 
     internal bool TryWarpOffscreen(
         Camera camera,
