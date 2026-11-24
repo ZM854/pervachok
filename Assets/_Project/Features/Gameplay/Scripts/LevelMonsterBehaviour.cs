@@ -145,6 +145,12 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     /// <summary>Срабатывает один раз при поимке игрока за попытку.</summary>
     public event Action PlayerCaught;
 
+    /// <summary>Срабатывает при начале новой погони.</summary>
+    public event Action ChaseStarted;
+
+    /// <summary>Срабатывает, когда монстр проверил последнюю область и начал отход.</summary>
+    public event Action RetreatStarted;
+
     /// <summary>Срабатывает у опоры телевизора при начале поломки.</summary>
     public event Action<Transform> DistractionArrived;
 
@@ -417,10 +423,13 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         if (!navigation.TryMoveToSound(source))
             return false;
 
+        bool started = CurrentState != State.Chasing;
         lastSignalPosition = source;
         lastSignalAt = Time.time;
         CurrentState = State.Chasing;
         agent.speed = chaseSpeed;
+        if (started)
+            ChaseStarted?.Invoke();
         return true;
     }
 
@@ -472,6 +481,8 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         remainingRetreatDistance = retreatDistance;
         remainingRetreatLegs = retreatLegCount;
         UpdateRetreat();
+        if (CurrentState == State.Retreating)
+            RetreatStarted?.Invoke();
     }
 
     private void UpdateRetreat()
