@@ -7,9 +7,6 @@ using UnityEngine.AI;
 [RequireComponent(typeof(NavMeshAgent))]
 public sealed class NavMeshMonsterHearing : MonoBehaviour
 {
-    private const float ProjectionRadius = 0.8f;
-    private const float ProjectionHeightLimit = 0.25f;
-    private const float ClearanceRayHeight = 0.35f;
     private const float BendAngle = 35f;
     private const float QueryInterval = 0.1f;
     private const float CacheLifetime = 0.2f;
@@ -37,9 +34,8 @@ public sealed class NavMeshMonsterHearing : MonoBehaviour
     [Tooltip("Дополнительное акустическое расстояние в метрах за заметный изгиб маршрута.")]
     private float bendAttenuation;
 
-    private readonly RaycastHit[] clearanceHits = new RaycastHit[8];
-
     private NavMeshAgent agent;
+    private LevelNavigationQueries navigation;
     private NavMeshPath path;
     private Vector3 cachedStart;
     private Vector3 cachedEnd;
@@ -54,6 +50,7 @@ public sealed class NavMeshMonsterHearing : MonoBehaviour
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        navigation = new LevelNavigationQueries(environment);
         path = new NavMeshPath();
     }
 
@@ -91,25 +88,21 @@ public sealed class NavMeshMonsterHearing : MonoBehaviour
             agentTypeID = agent.agentTypeID,
             areaMask = agent.areaMask,
         };
-        if (
-            !NavMesh.SamplePosition(noise.Position, out NavMeshHit source, ProjectionRadius, filter)
-            || Mathf.Abs(source.position.y - noise.Position.y) > ProjectionHeightLimit
-            || !IsClear(source.position, noise.Position)
-        )
+        if (!navigation.TryProject(noise.Position, filter, out Vector3 source))
             return;
 
         // Проверяем и свободное пространство, и проходимость прямого отрезка для агента.
         if (
-            !NavMesh.Raycast(start, source.position, out _, filter)
-            && IsClear(start, noise.Position)
+            !NavMesh.Raycast(start, source, out _, filter)
+            && navigation.IsClear(start, noise.Position)
         )
         {
             NoiseHeard?.Invoke(noise, directDistance);
             return;
         }
 
-        float routeDistance = GetRouteDistance(start, source.position, filter);
-        float projectionDistance = Vector3.Distance(source.position, noise.Position);
+        float routeDistance = GetRouteDistance(start, source, filter);
+        float projectionDistance = Vector3.Distance(source, noise.Position);
         float acousticDistance = Mathf.Max(directDistance, routeDistance + projectionDistance);
         if (acousticDistance <= range)
             NoiseHeard?.Invoke(noise, acousticDistance);
@@ -184,45 +177,5 @@ public sealed class NavMeshMonsterHearing : MonoBehaviour
         }
 
         return distance;
-    }
-
-    private bool IsClear(Vector3 start, Vector3 end)
-    {
-        Vector3 origin = start + Vector3.up * ClearanceRayHeight;
-        Vector3 direction = end - start;
-        float distance = direction.magnitude;
-        if (distance <= 0.001f)
-            return true;
-
-        direction /= distance;
-        int count = Physics.RaycastNonAlloc(
-            origin,
-            direction,
-            clearanceHits,
-            distance,
-            Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore
-        );
-        // При заполнении буфера Unity может вернуть лишь часть препятствий.
-        RaycastHit[] hits = clearanceHits;
-        if (count == hits.Length)
-        {
-            hits = Physics.RaycastAll(
-                origin,
-                direction,
-                distance,
-                Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore
-            );
-            count = hits.Length;
-        }
-
-        for (int i = 0; i < count; i++)
-        {
-            if (hits[i].collider.transform.IsChildOf(environment))
-                return false;
-        }
-
-        return true;
     }
 }

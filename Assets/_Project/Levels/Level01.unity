@@ -3908,7 +3908,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 508f1acf4011f1442b36cb7914e863c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelAttempt
-  monster: {fileID: 0}
+  monster: {fileID: 1857155241}
   exitTrigger: {fileID: 693981082}
   playerInput: {fileID: 1035930327}
 --- !u!4 &330652382
@@ -12019,6 +12019,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 4597243186792115503, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
+      propertyPath: holdDuration
+      value: 7.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -19894,6 +19898,7 @@ GameObject:
   - component: {fileID: 1857155238}
   - component: {fileID: 1857155239}
   - component: {fileID: 1857155240}
+  - component: {fileID: 1857155241}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -19957,7 +19962,46 @@ MonoBehaviour:
   walkingRange: 28
   interactionRange: 37
   sprintingRange: 46
-  bendAttenuation: 0
+  bendAttenuation: 6
+--- !u!114 &1857155241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857155237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 854e38be9d563fd4bb77d70e0c385ec8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LevelMonsterBehaviour
+  player: {fileID: 1035930328}
+  playerCamera: {fileID: 1657246946}
+  environment: {fileID: 1424432692}
+  patrolDistance: {x: 24, y: 30}
+  patrolSpeed: {x: 2.2, y: 3.2}
+  directionChangeInterval: {x: 5, y: 8}
+  playerAreaInterval: 2
+  patrolLegsBetweenPasses: 3
+  breathCheckSpeed: 3.2
+  breathCheckWait: 1.25
+  breathConfirmationDistance: 4.5
+  breathConfirmationTime: 0.65
+  breathSignalGap: 0.45
+  chaseSpeed: 3.2
+  signalLossDelay: 0.8
+  captureDistance: 0.9
+  lastHeardAreaSpeed: 4.8
+  retreatSpeed: 8.5
+  retreatDistance: 48
+  retreatDuration: 8
+  retreatLegCount: 3
+  suddenMoveInterval: {x: 18, y: 28}
+  suddenMoveChance: 0.2
+  suddenMoveMaximumDistance: 48
+  suddenMovePlayerClearance: 12
+  distractionSpeed: 6.5
+  postDistractionGrace: 5
 --- !u!1001 &1857189702
 PrefabInstance:
   m_ObjectHideFlags: 0

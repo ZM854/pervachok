@@ -5,7 +5,7 @@ using UnityEngine;
 [DefaultExecutionOrder(10)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MonsterHearing), typeof(MazeRouteFollower))]
-public sealed class MonsterBehaviour : MonoBehaviour
+public sealed class MonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 {
     private enum PursuitPhase
     {

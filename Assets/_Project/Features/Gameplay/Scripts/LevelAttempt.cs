@@ -28,7 +28,7 @@ public sealed class LevelAttempt : MonoBehaviour
     }
 
     [SerializeField]
-    private MonsterBehaviour monster;
+    private MonoBehaviour monster;
 
     [SerializeField]
     private LevelExitTrigger exitTrigger;
@@ -101,8 +101,8 @@ public sealed class LevelAttempt : MonoBehaviour
 
     private void OnEnable()
     {
-        if (monster != null)
-            monster.PlayerCaught += HandlePlayerCaught;
+        if (monster is IPlayerCatchSource catchSource)
+            catchSource.PlayerCaught += HandlePlayerCaught;
         if (exitTrigger != null)
             exitTrigger.PlayerEntered += HandleExitReached;
 
@@ -115,8 +115,8 @@ public sealed class LevelAttempt : MonoBehaviour
 
     private void OnDisable()
     {
-        if (monster != null)
-            monster.PlayerCaught -= HandlePlayerCaught;
+        if (monster is IPlayerCatchSource catchSource)
+            catchSource.PlayerCaught -= HandlePlayerCaught;
         if (exitTrigger != null)
             exitTrigger.PlayerEntered -= HandleExitReached;
 
@@ -156,7 +156,7 @@ public sealed class LevelAttempt : MonoBehaviour
         if (pendingRequest == FrameRequest.None)
             return;
 
-        // К этому моменту обработаны вход в триггер и проверка поимки в MonsterBehaviour.LateUpdate.
+        // К этому моменту обработаны вход в триггер и проверка поимки монстром.
         AttemptState nextState = pendingRequest switch
         {
             FrameRequest.PlayerCaught => AttemptState.Lost,
