@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Перемещает игрока по плоскости относительно поворота камеры.</summary>
+/// <summary>Перемещает игрока относительно камеры и прижимает к опоре с учётом гравитации.</summary>
 [RequireComponent(typeof(PlayerInputReader), typeof(CharacterController), typeof(PlayerStamina))]
 [RequireComponent(typeof(PlayerBreathHold))]
 public sealed class PlayerMovement : MonoBehaviour
@@ -11,11 +11,20 @@ public sealed class PlayerMovement : MonoBehaviour
     [SerializeField, Min(0f)]
     private float sprintSpeed = 4f;
 
+    [SerializeField, Min(0.1f)]
+    private float gravity = 20f;
+
+    [SerializeField, Min(0.1f)]
+    private float maximumFallSpeed = 30f;
+
+    private const float GroundedDownSpeed = 2f;
+
     private PlayerInputReader inputReader;
     private CharacterController controller;
     private PlayerStamina stamina;
     private PlayerBreathHold breathHold;
     private bool sprintAllowed = true;
+    private float verticalSpeed;
 
     /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
     public bool CanSprint =>
@@ -76,26 +85,38 @@ public sealed class PlayerMovement : MonoBehaviour
                 isHoldingBreath: true
             );
 
+        Vector3 horizontalMotion = Vector3.zero;
         float movementTime = deltaTime - heldTime;
-        if (movementTime <= 0f)
-            return;
+        if (movementTime > 0f)
+        {
+            bool hasDirection = input != Vector2.zero;
+            float sprintTime = stamina.Advance(
+                movementTime,
+                hasDirection && sprintAllowed && inputReader.SprintHeld,
+                heldTime == 0f && inputReader.SprintPressed
+            );
+            IsSprinting = sprintTime > 0f;
 
-        bool hasDirection = input != Vector2.zero;
-        float sprintTime = stamina.Advance(
-            movementTime,
-            hasDirection && sprintAllowed && inputReader.SprintHeld,
-            heldTime == 0f && inputReader.SprintPressed
-        );
-        IsSprinting = sprintTime > 0f;
+            if (hasDirection)
+            {
+                Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+                Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
+                float distance = sprintSpeed * sprintTime + walkSpeed * (movementTime - sprintTime);
+                horizontalMotion = direction * distance;
+            }
+        }
 
-        if (!hasDirection)
-            return;
-
-        Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-        Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
-        float distance = sprintSpeed * sprintTime + walkSpeed * (movementTime - sprintTime);
+        // Move сам не применяет гравитацию. Падение продолжается без WASD и при удержании C.
+        verticalSpeed =
+            controller.isGrounded && verticalSpeed <= 0f
+                ? -GroundedDownSpeed
+                : Mathf.Max(verticalSpeed - gravity * deltaTime, -maximumFallSpeed);
         Vector3 start = transform.position;
-        controller.Move(direction * distance);
+        CollisionFlags collisions = controller.Move(
+            horizontalMotion + Vector3.up * (verticalSpeed * deltaTime)
+        );
+        if ((collisions & CollisionFlags.Below) != 0)
+            verticalSpeed = -GroundedDownSpeed;
         Vector3 displacement = transform.position - start;
         displacement.y = 0f;
         HorizontalVelocity = displacement / deltaTime;
@@ -105,5 +126,6 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         IsSprinting = false;
         HorizontalVelocity = Vector3.zero;
+        verticalSpeed = 0f;
     }
 }
