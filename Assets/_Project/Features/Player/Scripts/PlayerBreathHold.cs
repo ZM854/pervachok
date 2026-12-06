@@ -11,6 +11,12 @@ public sealed class PlayerBreathHold : MonoBehaviour
 
     private float cooldownRemaining;
 
+    /// <summary>Максимальная длительность задержки дыхания в секундах.</summary>
+    public float HoldDuration => holdDuration;
+
+    /// <summary>Полная длительность восстановления дыхания в секундах.</summary>
+    public float CooldownDuration => cooldownDuration;
+
     /// <summary>Показывает, задержано ли дыхание в конце текущего шага.</summary>
     public bool IsHoldingBreath => RemainingHoldTime > 0f;
 
