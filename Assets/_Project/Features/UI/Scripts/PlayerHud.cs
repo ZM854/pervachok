@@ -64,20 +64,21 @@ public sealed class PlayerHud : MonoBehaviour
 
         bool isHolding = breathHold.IsHoldingBreath;
         bool isRecovering = breathHold.RemainingCooldownTime > 0f;
+        bool hasBreathDeficit = breathHold.AvailableHoldTime < breathHold.HoldDuration;
         if (isHolding)
         {
             float breathFraction = Mathf.Clamp01(breathHold.RemainingHoldTime / breathHold.HoldDuration);
             breathFill.fillAmount = breathFraction;
             breathFill.color = breathFraction <= lowThreshold ? lowColor : normalColor;
         }
-        else if (isRecovering)
+        else if (isRecovering || hasBreathDeficit)
         {
             breathFill.fillAmount = Mathf.Clamp01(
-                1f - breathHold.RemainingCooldownTime / breathHold.CooldownDuration
+                breathHold.AvailableHoldTime / breathHold.HoldDuration
             );
-            breathFill.color = recoveryColor;
+            breathFill.color = player.IsSprinting ? normalColor : recoveryColor;
         }
 
-        breathRow.SetActive(isHolding || isRecovering);
+        breathRow.SetActive(isHolding || isRecovering || hasBreathDeficit);
     }
 }

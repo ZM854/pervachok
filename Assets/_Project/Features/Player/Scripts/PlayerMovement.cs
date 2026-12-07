@@ -75,7 +75,8 @@ public sealed class PlayerMovement : MonoBehaviour
             deltaTime,
             breathHeld,
             inputReader.HoldBreathPressed,
-            inputReader.HoldBreathReleased
+            inputReader.HoldBreathReleased,
+            recover: false
         );
         if (heldTime > 0f)
             stamina.Advance(
@@ -96,6 +97,7 @@ public sealed class PlayerMovement : MonoBehaviour
                 heldTime == 0f && inputReader.SprintPressed
             );
             IsSprinting = sprintTime > 0f;
+            breathHold.AdvanceExertion(sprintTime, movementTime - sprintTime);
 
             if (hasDirection)
             {

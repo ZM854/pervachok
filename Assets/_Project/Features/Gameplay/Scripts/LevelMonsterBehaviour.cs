@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 /// <summary>Управляет поведением слепого монстра в Level01.</summary>
@@ -19,13 +20,13 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         Retreating,
         MovingToDistraction,
         BreakingDistraction,
+        RunningPast,
+        WaitingNearLastPosition,
+        RunningToNearbyRoom,
     }
 
     [SerializeField]
     private Transform player;
-
-    [SerializeField]
-    private Camera playerCamera;
 
     [SerializeField]
     private Transform environment;
@@ -61,9 +62,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private float breathSignalGap = 0.45f;
 
     [SerializeField, Min(0f)]
-    private float chaseSpeed = 3.2f;
-
-    [SerializeField, Min(0f)]
     private float signalLossDelay = 0.8f;
 
     [SerializeField, Min(0f)]
@@ -76,31 +74,81 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private float retreatSpeed = 8.5f;
 
     [SerializeField, Min(0f)]
-    private float retreatDistance = 48f;
+    private float chaseSpeed = 11f;
 
     [SerializeField, Min(0f)]
-    private float retreatDuration = 8f;
+    private float shortRetreatDistance = 36f;
 
-    [SerializeField, Min(1)]
-    private int retreatLegCount = 3;
+    [SerializeField, Min(0f)]
+    private float shortRetreatDuration = 6f;
 
-    [SerializeField]
-    private Vector2 suddenMoveInterval = new(18f, 28f);
+    [SerializeField, Min(0f)]
+    private float longRetreatDistance = 60f;
+
+    [SerializeField, Min(0f)]
+    private float longRetreatDuration = 9f;
 
     [SerializeField, Range(0f, 1f)]
-    private float suddenMoveChance = 0.2f;
+    private float longRetreatChance = 0.2f;
 
-    [SerializeField, Min(0f)]
-    private float suddenMoveMaximumDistance = 48f;
-
-    [SerializeField, Min(0f)]
-    private float suddenMovePlayerClearance = 12f;
+    [SerializeField, Min(1)]
+    private int retreatLegCount = 8;
 
     [SerializeField, Min(0f)]
     private float distractionSpeed = 6.5f;
 
     [SerializeField, Min(0f)]
     private float postDistractionGrace = 5f;
+
+    [SerializeField, Min(0f)]
+    private float runPastSpeed = 11f;
+
+    [SerializeField, Min(0.1f)]
+    private float runPastDistance = 6f;
+
+    [SerializeField, Range(0f, 1f)]
+    private float runPastChance = 0.5f;
+
+    [SerializeField, Min(0f)]
+    private float hiddenPlayerWait = 2f;
+
+    [SerializeField, Min(0.1f)]
+    private float runPastTimeout = 5f;
+
+    [SerializeField, Min(0.1f)]
+    private float nearbyRoomReturnDelay = 6f;
+
+    [SerializeField, Min(0f)]
+    [FormerlySerializedAs("teleportMinimumDistance")]
+    private float nearbyRoomMinimumDistance = 8f;
+
+    [SerializeField, Min(0.1f)]
+    [FormerlySerializedAs("teleportRadius")]
+    private float nearbyRoomRadius = 30f;
+
+    [SerializeField, Min(1f)]
+    private float inspectionDistance = 2.5f;
+
+    [SerializeField, Min(0f)]
+    private float postRetreatQuietGrace = 2.5f;
+
+    [SerializeField, Min(0.1f)]
+    private float nearbyRoomRunSpeed = 8.5f;
+
+    private Vector3 inspectionDestination;
+    private Vector3 lastRetreatPosition;
+    private float nextRetreatSafetyCheck;
+    private Vector3 nearbyRoomDestination;
+    private float nearbyRoomRunUntil;
+    private float ignoreQuietNoiseUntil;
+    private float nearbyRoomReturnAt = float.PositiveInfinity;
+
+    private float waitNearUntil;
+    private float runPastUntil;
+    private float unseenSeconds;
+    private float nextRoomRunTry;
+
+    private bool PlayerIsHidden => playerBreathHold != null && playerBreathHold.IsHoldingBreath;
 
     private NavMeshAgent agent;
     private NavMeshMonsterHearing hearing;
@@ -127,7 +175,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private int remainingRetreatLegs;
     private bool hasCaughtPlayer;
 
-    private float nextSuddenMoveAt;
     private float suddenMoveBlockedUntil;
     private Transform distractionTarget;
     private Vector3 distractionDestination;
@@ -174,7 +221,11 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     /// <summary>Переключает монстра на достижимый телевизор и принимает длительность его поломки.</summary>
     public bool TryDistract(Transform approach, float breakDuration)
     {
-        if (!(breakDuration >= 0f) || float.IsInfinity(breakDuration) || !CanAcceptDistraction(approach))
+        if (
+            !(breakDuration >= 0f)
+            || float.IsInfinity(breakDuration)
+            || !CanAcceptDistraction(approach)
+        )
             return false;
 
         navigation ??= new LevelMonsterNavigation(agent, environment);
@@ -182,6 +233,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             return false;
 
         distractionTarget = approach;
+        nearbyRoomReturnAt = float.PositiveInfinity;
         distractionBreakDuration = breakDuration;
         heardAction = null;
         heardBreath = null;
@@ -210,12 +262,22 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void OnEnable()
     {
+        unseenSeconds = 0f;
+        nextRoomRunTry = 0f;
+        nearbyRoomReturnAt = float.PositiveInfinity;
         hearing.NoiseHeard += HandleNoise;
-        ScheduleSuddenMove();
     }
 
     private void OnDisable()
     {
+        unseenSeconds = 0f;
+        nextRoomRunTry = 0f;
+        waitNearUntil = 0f;
+        runPastUntil = 0f;
+        ignoreQuietNoiseUntil = 0f;
+        nearbyRoomReturnAt = float.PositiveInfinity;
+        nearbyRoomRunUntil = 0f;
+
         bool cancelledDistraction = IsDistracted;
         Transform approach = distractionTarget;
         hearing.NoiseHeard -= HandleNoise;
@@ -247,6 +309,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         if (IsDistracted)
         {
+            unseenSeconds = 0f;
             UpdateDistraction();
             return;
         }
@@ -257,10 +320,12 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         navigation ??= new LevelMonsterNavigation(agent, environment);
         ResolveNoise();
 
+        UpdateUnseenTimer();
+
         switch (CurrentState)
         {
             case State.KeepingDistance:
-                if (!TrySuddenMove())
+                if (!TryStartNearbyRoomRun())
                     UpdatePatrol();
                 break;
             case State.CheckingBreath:
@@ -275,11 +340,29 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             case State.Retreating:
                 UpdateRetreat();
                 break;
+            case State.RunningPast:
+                UpdateRunningPast();
+                break;
+            case State.RunningToNearbyRoom:
+                UpdateNearbyRoomRun();
+                break;
+            case State.WaitingNearLastPosition:
+                UpdateWaitingNearLastPosition();
+                break;
         }
     }
 
     private void UpdatePatrol()
     {
+        // После отхода не назначаем маршрут обратно к игроку раньше восстановления дыхания.
+        // Громкий сигнал по-прежнему может прервать этот период через ResolveNoise.
+        if (Time.time < ignoreQuietNoiseUntil)
+        {
+            if (agent.hasPath)
+                agent.ResetPath();
+            return;
+        }
+
         float now = Time.time;
         if (player != null && now >= nextAreaUpdate)
         {
@@ -325,8 +408,17 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void HandleNoise(GameplayNoise noise, float acousticDistance)
     {
-        if (IsDistracted)
+        if (IsDistracted || CurrentState == State.Retreating)
             return;
+
+        // После отхода можно тихо уйти, но спринт и взаимодействия снова выдают игрока.
+        if (
+            Time.time < ignoreQuietNoiseUntil
+            && noise.Kind is MazeNoiseKind.Walking or MazeNoiseKind.Breathing
+        )
+            return;
+
+        unseenSeconds = 0f;
 
 #if UNITY_EDITOR
         LastHeardNoise = (noise, acousticDistance);
@@ -339,19 +431,45 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void ResolveNoise()
     {
+        if (CurrentState == State.Retreating)
+        {
+            heardAction = null;
+            heardBreath = null;
+            return;
+        }
+
+        // Не переносим тихий сигнал из предыдущего кадра через начало защитного периода.
+        if (Time.time < ignoreQuietNoiseUntil)
+        {
+            heardBreath = null;
+            if (heardAction is GameplayNoise quiet && quiet.Kind == MazeNoiseKind.Walking)
+                heardAction = null;
+        }
+
         var action = heardAction;
         var breath = heardBreath;
         heardAction = null;
         heardBreath = null;
 
+        // Тихие сигналы не отменяют уже выбранный исход встречи и последующий отход.
+        if (
+            CurrentState is State.CheckingLastHeardArea or State.WaitingNearLastPosition or State.RunningPast
+        )
+        {
+            breath = null;
+            if (action is GameplayNoise quietAction && quietAction.Kind == MazeNoiseKind.Walking)
+                action = null;
+        }
+
         // Новое слышимое действие имеет приоритет над задержкой дыхания в этом кадре.
         if (action is GameplayNoise heard && TryChase(heard.Position))
             return;
 
-        if (playerBreathHold != null && playerBreathHold.IsHoldingBreath)
+        if (PlayerIsHidden)
         {
             if (CurrentState == State.Chasing)
-                CheckLastHeardArea();
+                HandleHiddenPlayer();
+
             return;
         }
 
@@ -371,6 +489,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             if (!navigation.TryCheckArea(noise.Position))
                 return;
 
+            nearbyRoomReturnAt = float.PositiveInfinity;
             CurrentState = State.CheckingBreath;
             agent.speed = breathCheckSpeed;
             lastCloseBreathAt = float.NegativeInfinity;
@@ -378,6 +497,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         }
 
         float now = Time.time;
+        lastSignalPosition = noise.Position;
         lastBreathPosition = noise.Position;
         lastBreathAt = now;
         if (acousticDistance > breathConfirmationDistance)
@@ -415,7 +535,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         if (now < checkUntil)
             return;
 
-        ReturnToPatrol();
+        BeginRetreat();
     }
 
     private bool TryChase(Vector3 source)
@@ -424,6 +544,8 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             return false;
 
         bool started = CurrentState != State.Chasing;
+        ignoreQuietNoiseUntil = 0f;
+        nearbyRoomReturnAt = float.PositiveInfinity;
         lastSignalPosition = source;
         lastSignalAt = Time.time;
         CurrentState = State.Chasing;
@@ -435,6 +557,12 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void UpdateChase()
     {
+        if (PlayerIsHidden)
+        {
+            HandleHiddenPlayer();
+            return;
+        }
+
         if (Time.time - lastSignalAt > signalLossDelay)
         {
             CheckLastHeardArea();
@@ -447,7 +575,9 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
                 > captureDistance * captureDistance
             || !navigation.CanReachPlayer(player.position)
         )
+        {
             return;
+        }
 
         hasCaughtPlayer = true;
         PlayerCaught?.Invoke();
@@ -455,95 +585,131 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void CheckLastHeardArea()
     {
-        if (!navigation.TryCheckLastHeardArea(lastSignalPosition))
+        float distance = Mathf.Max(inspectionDistance, captureDistance + agent.radius + 0.5f);
+        if (
+            !navigation.TryApproachAtDistance(
+                lastSignalPosition,
+                distance,
+                out inspectionDestination
+            )
+        )
         {
-            ReturnToPatrol();
+            BeginRetreat();
             return;
         }
 
         CurrentState = State.CheckingLastHeardArea;
-        agent.speed = lastHeardAreaSpeed;
+        agent.speed = retreatSpeed;
     }
 
     private void UpdateLastHeardAreaCheck()
     {
         if (HasActivePath())
             return;
-        if (!navigation.HasReachedLastHeardArea())
+
+        float arrivalDistance = agent.stoppingDistance + 0.3f;
+
+        if (Vector3.Distance(agent.nextPosition, inspectionDestination) > arrivalDistance)
         {
-            ReturnToPatrol();
+            BeginRetreat();
             return;
         }
 
-        CurrentState = State.Retreating;
-        agent.speed = retreatSpeed;
-        retreatUntil = Time.time + retreatDuration;
-        remainingRetreatDistance = retreatDistance;
-        remainingRetreatLegs = retreatLegCount;
-        UpdateRetreat();
-        if (CurrentState == State.Retreating)
-            RetreatStarted?.Invoke();
+        agent.ResetPath();
+
+        Vector3 facing = lastSignalPosition - transform.position;
+        facing.y = 0f;
+        if (facing.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(facing);
+
+        CurrentState = State.WaitingNearLastPosition;
+        waitNearUntil = Time.time + hiddenPlayerWait;
     }
 
     private void UpdateRetreat()
     {
-        if (Time.time >= retreatUntil)
+        // Считаем пройденное расстояние, а не длины только назначенных маршрутов.
+        remainingRetreatDistance -= Vector3.Distance(lastRetreatPosition, agent.nextPosition);
+        lastRetreatPosition = agent.nextPosition;
+        if (Time.time >= retreatUntil || remainingRetreatDistance <= 0f)
         {
-            ReturnToPatrol();
+            FinishRetreat();
             return;
+        }
+
+        Vector3 avoidPosition = player != null ? player.position : lastSignalPosition;
+        if (Time.time >= nextRetreatSafetyCheck)
+        {
+            nextRetreatSafetyCheck = Time.time + 0.25f;
+            if (!navigation.IsRetreatPathMovingAway(avoidPosition))
+                agent.ResetPath();
         }
 
         if (HasActivePath())
             return;
-
         if (
             remainingRetreatLegs <= 0
-            || !navigation.TryChooseRetreatTarget(remainingRetreatDistance, out float length)
+            || !navigation.TryChooseRetreatTarget(remainingRetreatDistance, avoidPosition, out _)
         )
         {
-            ReturnToPatrol();
+            FinishRetreat();
             return;
         }
-
-        remainingRetreatDistance -= length;
         remainingRetreatLegs--;
     }
 
-    private bool TrySuddenMove()
+    private void FinishRetreat()
+    {
+        // Два независимых срока: тихий уход и возвращение монстра отсчитываются одновременно.
+        ignoreQuietNoiseUntil = Time.time + postRetreatQuietGrace;
+        nearbyRoomReturnAt = Time.time + nearbyRoomReturnDelay;
+        heardAction = null;
+        heardBreath = null;
+        lastCloseBreathAt = float.NegativeInfinity;
+        firstCloseBreathAt = 0f;
+        unseenSeconds = 0f;
+        patrolLegs = 0;
+        ReturnToPatrol();
+    }
+
+    private bool TryStartNearbyRoomRun()
     {
         if (
-            Time.time < suddenMoveBlockedUntil
-            || Time.time < nextSuddenMoveAt
-            || playerCamera == null
-            || !playerCamera.isActiveAndEnabled
+            (Time.time < nearbyRoomReturnAt && unseenSeconds < nearbyRoomReturnDelay)
+            || Time.time < nextRoomRunTry
+            || Time.time < suddenMoveBlockedUntil
+            || Time.time < ignoreQuietNoiseUntil
             || player == null
         )
             return false;
 
-        ScheduleSuddenMove();
-        if (suddenMoveChance <= 0f || (suddenMoveChance < 1f && Random.value >= suddenMoveChance))
-            return false;
-
-        float clearance = Mathf.Max(suddenMovePlayerClearance, captureDistance + agent.radius);
+        nextRoomRunTry = Time.time + 1f;
         if (
-            !navigation.TryWarpOffscreen(
-                playerCamera,
+            !navigation.TryRunToNearbyRoom(
                 player.position,
-                player.forward,
-                clearance,
-                suddenMoveMaximumDistance
+                nearbyRoomMinimumDistance,
+                nearbyRoomRadius,
+                out nearbyRoomDestination,
+                out float routeLength
             )
         )
             return false;
 
-        ReturnToPatrol();
+        unseenSeconds = 0f;
+        nearbyRoomReturnAt = float.PositiveInfinity;
+        CurrentState = State.RunningToNearbyRoom;
+        agent.speed = nearbyRoomRunSpeed;
+        nearbyRoomRunUntil = Time.time + routeLength / Mathf.Max(0.1f, nearbyRoomRunSpeed) + 5f;
         return true;
     }
 
-    private void ScheduleSuddenMove()
+    private void UpdateNearbyRoomRun()
     {
-        nextSuddenMoveAt =
-            Time.time + Mathf.Max(0.1f, Random.Range(suddenMoveInterval.x, suddenMoveInterval.y));
+        if (HasActivePath() && Time.time < nearbyRoomRunUntil)
+            return;
+
+        // Новая цель выбрана один раз: не следим за перемещением игрока сквозь стены.
+        ReturnToPatrol();
     }
 
     private void UpdateDistraction()
@@ -611,4 +777,86 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             && agent.pathStatus == NavMeshPathStatus.PathComplete
             && agent.remainingDistance > agent.stoppingDistance
         );
+
+    private void HandleHiddenPlayer()
+    {
+        bool runPast = Random.value < runPastChance;
+
+        if (runPast && navigation.TryRunPast(lastSignalPosition, runPastDistance))
+        {
+            CurrentState = State.RunningPast;
+            agent.speed = runPastSpeed;
+            runPastUntil = Time.time + runPastTimeout;
+            return;
+        }
+
+        CheckLastHeardArea();
+    }
+
+    private void UpdateWaitingNearLastPosition()
+    {
+        if (Time.time >= waitNearUntil)
+            BeginRetreat();
+    }
+
+    private void UpdateRunningPast()
+    {
+        if (HasActivePath() && Time.time < runPastUntil)
+            return;
+
+        BeginRetreat();
+    }
+
+    private void BeginRetreat()
+    {
+        nearbyRoomReturnAt = float.PositiveInfinity;
+        if (!navigation.PrepareRetreatFrom(lastSignalPosition))
+        {
+            FinishRetreat();
+            return;
+        }
+
+        agent.ResetPath();
+
+        CurrentState = State.Retreating;
+        agent.speed = retreatSpeed;
+
+        heardAction = null;
+        heardBreath = null;
+        unseenSeconds = 0f;
+        lastRetreatPosition = agent.nextPosition;
+        nextRetreatSafetyCheck = 0f;
+        // Обычно даём короткую передышку, изредка — более длинную.
+        bool longRetreat = Random.value < longRetreatChance;
+        retreatUntil = Time.time + (longRetreat ? longRetreatDuration : shortRetreatDuration);
+        remainingRetreatDistance = longRetreat ? longRetreatDistance : shortRetreatDistance;
+        remainingRetreatLegs = retreatLegCount;
+
+        UpdateRetreat();
+
+        if (CurrentState == State.Retreating)
+            RetreatStarted?.Invoke();
+    }
+
+    private void UpdateUnseenTimer()
+    {
+        if (
+            player == null
+            || CurrentState != State.KeepingDistance
+            || Time.time < suddenMoveBlockedUntil
+        )
+        {
+            unseenSeconds = 0f;
+            return;
+        }
+
+        bool playerVisible = navigation.CanObservePlayer(
+            player.position,
+            transform.forward,
+            30f,
+            120f
+        );
+
+        unseenSeconds = playerVisible ? 0f : unseenSeconds + Time.deltaTime;
+    }
 }
