@@ -34,6 +34,11 @@ public sealed class ThirdPersonCamera : MonoBehaviour
     private Camera viewCamera;
     private float pitch;
 
+    /// <summary>Наклон камеры, сохраняемый при переходе между этажами.</summary>
+    public float Pitch => pitch;
+
+    public void RestorePitch(float value) => pitch = ClampPitch(value);
+
     private void Awake()
     {
         viewCamera = GetComponent<Camera>();

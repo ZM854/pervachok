@@ -8,6 +8,7 @@ public sealed class PlayerInputReader : MonoBehaviour
     private InputAction sprintAction;
     private InputAction interactAction;
     private InputAction holdBreathAction;
+    private InputAction notebookAction;
 
     private bool gameplayInputEnabled = true;
     private bool applicationHasFocus;
@@ -38,6 +39,9 @@ public sealed class PlayerInputReader : MonoBehaviour
     public bool HoldBreathReleased => CanReadInput && holdBreathAction.WasReleasedThisFrame();
 
     public bool InteractPressed => CanReadInput && interactAction.WasPressedThisFrame();
+    public bool NotebookPressed =>
+        CanReadInput && notebookAction != null && notebookAction.WasPressedThisFrame();
+    public bool IsGameplayInputEnabled => GameplayInputAvailable;
 
     private void OnEnable()
     {
@@ -63,6 +67,7 @@ public sealed class PlayerInputReader : MonoBehaviour
         sprintAction = playerMap.FindAction("Sprint", throwIfNotFound: true);
         interactAction = playerMap.FindAction("Interact", throwIfNotFound: true);
         holdBreathAction = playerMap.FindAction("HoldBreath", throwIfNotFound: true);
+        notebookAction = playerMap.FindAction("ToggleNotebook", throwIfNotFound: false);
         moveAction = playerMap.FindAction("Move", throwIfNotFound: true);
     }
 

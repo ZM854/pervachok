@@ -21,6 +21,9 @@ public sealed class TelevisionDistractions : MonoBehaviour
     [SerializeField]
     private LevelMonsterBehaviour monster;
 
+    [SerializeField]
+    private bool allowWithoutMonster;
+
     [SerializeField, Min(0f)]
     private float breakDuration = 20f;
 
@@ -31,23 +34,29 @@ public sealed class TelevisionDistractions : MonoBehaviour
     private readonly List<Request> requests = new();
     private Request active;
 
+    /// <summary>Проверяет доступность телевизора, включая отдельный режим спокойного этажа.</summary>
+    public bool CanActivate(Television television) =>
+        isActiveAndEnabled
+        && Time.timeScale > 0f
+        && (monster != null || allowWithoutMonster)
+        && television != null
+        && television.isActiveAndEnabled
+        && television.CurrentState == Television.State.Off
+        && (monster == null || television.MonsterApproach != null);
+
     /// <summary>Включает телевизор и передаёт отвлечение монстру, когда он может его принять.</summary>
     public bool TryActivate(Television television)
     {
-        if (
-            !isActiveAndEnabled
-            || Time.timeScale == 0f
-            || monster == null
-            || television == null
-            || !television.isActiveAndEnabled
-            || television.CurrentState != Television.State.Off
-            || television.MonsterApproach == null
-        )
+        if (!CanActivate(television))
             return false;
 
         television.SetState(Television.State.Working);
-        requests.Add(new Request(television));
-        TryDispatch();
+        // На спокойном этаже телевизор работает без очереди отвлечения и поломки.
+        if (monster != null)
+        {
+            requests.Add(new Request(television));
+            TryDispatch();
+        }
         return true;
     }
 

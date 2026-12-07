@@ -291,11 +291,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.823529412, g: 0.823529412, b: 0.823529412, a: 1}
+    m_NormalColor: {r: 0.8235294, g: 0.8235294, b: 0.8235294, a: 1}
     m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_PressedColor: {r: 0.737254902, g: 0.737254902, b: 0.737254902, a: 1}
-    m_SelectedColor: {r: 0.933333333, g: 0.933333333, b: 0.933333333, a: 1}
-    m_DisabledColor: {r: 0.549019608, g: 0.549019608, b: 0.549019608, a: 1}
+    m_PressedColor: {r: 0.7372549, g: 0.7372549, b: 0.7372549, a: 1}
+    m_SelectedColor: {r: 0.93333334, g: 0.93333334, b: 0.93333334, a: 1}
+    m_DisabledColor: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -422,7 +422,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.698039216, g: 0.698039216, b: 0.698039216, a: 1}
+  m_Color: {r: 0.69803923, g: 0.69803923, b: 0.69803923, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -514,7 +514,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.066666667, g: 0.066666667, b: 0.066666667, a: 1}
+  m_fontColor: {r: 0.06666667, g: 0.06666667, b: 0.06666667, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -850,11 +850,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.188235294, g: 0.188235294, b: 0.188235294, a: 1}
-    m_HighlightedColor: {r: 0.337254902, g: 0.337254902, b: 0.337254902, a: 1}
-    m_PressedColor: {r: 0.133333333, g: 0.133333333, b: 0.133333333, a: 1}
-    m_SelectedColor: {r: 0.384313725, g: 0.384313725, b: 0.384313725, a: 1}
-    m_DisabledColor: {r: 0.145098039, g: 0.145098039, b: 0.145098039, a: 1}
+    m_NormalColor: {r: 0.1882353, g: 0.1882353, b: 0.1882353, a: 1}
+    m_HighlightedColor: {r: 0.3372549, g: 0.3372549, b: 0.3372549, a: 1}
+    m_PressedColor: {r: 0.13333334, g: 0.13333334, b: 0.13333334, a: 1}
+    m_SelectedColor: {r: 0.38431373, g: 0.38431373, b: 0.38431373, a: 1}
+    m_DisabledColor: {r: 0.14509805, g: 0.14509805, b: 0.14509805, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1351,7 +1351,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dda536722abc40438af558008bd13ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  levelScenePath: Assets/_Project/Levels/Level01.unity
+  levelScenePath: Assets/_Project/Levels/Dormitory01.unity
   startButton: {fileID: 338800681}
   quitButton: {fileID: 1210800517}
   statusText: {fileID: 1116785478}

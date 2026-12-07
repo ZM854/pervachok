@@ -2340,7 +2340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dda536722abc40438af558008bd13ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  levelScenePath: Assets/_Project/Levels/Level01.unity
+  levelScenePath: Assets/_Project/Levels/Dormitory01.unity
   startButton: {fileID: 338800681}
   quitButton: {fileID: 1210800517}
   statusText: {fileID: 1116785478}

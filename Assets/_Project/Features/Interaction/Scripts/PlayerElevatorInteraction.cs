@@ -25,6 +25,11 @@ public sealed class PlayerElevatorInteraction : MonoBehaviour
 
     private void Update()
     {
+        if (GetComponent<PlayerInteraction>() != null)
+        {
+            CurrentTarget = null;
+            return;
+        }
         CurrentTarget = Time.timeScale > 0f ? FindTarget() : null;
         if (CurrentTarget != null && input.InteractPressed && CurrentTarget.TryOpen())
             CurrentTarget = null;
@@ -66,5 +71,23 @@ public sealed class PlayerElevatorInteraction : MonoBehaviour
         }
 
         return best;
+    }
+
+    /// <summary>Передаёт лифты общему обработчику E.</summary>
+    public System.Collections.Generic.IEnumerable<IInteractable> GetInteractionTargets()
+    {
+        foreach (ElevatorDoors elevator in elevators)
+        {
+            if (elevator == null)
+                continue;
+            ElevatorDoors target = elevator;
+            yield return new InteractionOption(
+                target.transform,
+                target.InteractionPoint,
+                "E — Открыть лифт",
+                () => target.isActiveAndEnabled && target.CanOpen,
+                () => target.TryOpen()
+            );
+        }
     }
 }

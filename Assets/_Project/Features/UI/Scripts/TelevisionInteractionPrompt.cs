@@ -12,15 +12,21 @@ public sealed class TelevisionInteractionPrompt : MonoBehaviour
     private LevelAttempt attempt;
 
     [SerializeField]
+    private bool allowWithoutAttempt;
+
+    [SerializeField]
     private GameObject prompt;
 
     private void LateUpdate()
     {
         // К этому моменту LevelAttempt уже обработал паузу или исход кадра.
         bool visible =
-            attempt != null
-            && attempt.State == LevelAttempt.AttemptState.Playing
+            Time.timeScale > 0f
+            && (attempt != null
+                ? attempt.State == LevelAttempt.AttemptState.Playing
+                : allowWithoutAttempt)
             && interaction != null
+            && interaction.isActiveAndEnabled
             && interaction.CurrentTarget != null;
 
         if (prompt != null && prompt.activeSelf != visible)

@@ -26,6 +26,18 @@ public sealed class PlayerMovement : MonoBehaviour
     private bool sprintAllowed = true;
     private float verticalSpeed;
 
+    /// <summary>Переносит контроллер к соответствующей плите без накопленного падения.</summary>
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        bool wasEnabled = controller.enabled;
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        controller.enabled = wasEnabled;
+        verticalSpeed = 0f;
+        HorizontalVelocity = Vector3.zero;
+        IsSprinting = false;
+    }
+
     /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
     public bool CanSprint =>
         isActiveAndEnabled
@@ -75,7 +87,8 @@ public sealed class PlayerMovement : MonoBehaviour
             deltaTime,
             breathHeld,
             inputReader.HoldBreathPressed,
-            inputReader.HoldBreathReleased
+            inputReader.HoldBreathReleased,
+            recover: false
         );
         if (heldTime > 0f)
             stamina.Advance(
@@ -96,6 +109,7 @@ public sealed class PlayerMovement : MonoBehaviour
                 heldTime == 0f && inputReader.SprintPressed
             );
             IsSprinting = sprintTime > 0f;
+            breathHold.AdvanceExertion(sprintTime, movementTime - sprintTime);
 
             if (hasDirection)
             {

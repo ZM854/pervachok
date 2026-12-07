@@ -28,11 +28,20 @@ public sealed class PlayerTelevisionInteraction : MonoBehaviour
 
     private void Update()
     {
+        if (GetComponent<PlayerInteraction>() != null)
+        {
+            CurrentTarget = null;
+            return;
+        }
         CurrentTarget =
             Time.timeScale > 0f && distractions != null && distractions.isActiveAndEnabled
                 ? FindTarget()
                 : null;
-        if (CurrentTarget != null && input.InteractPressed && distractions.TryActivate(CurrentTarget))
+        if (
+            CurrentTarget != null
+            && input.InteractPressed
+            && distractions.TryActivate(CurrentTarget)
+        )
             CurrentTarget = null;
     }
 
@@ -50,13 +59,7 @@ public sealed class PlayerTelevisionInteraction : MonoBehaviour
 
         foreach (Television television in televisions)
         {
-            if (
-                television == null
-                || !television.isActiveAndEnabled
-                || television.CurrentState != Television.State.Off
-                || television.InteractionPoint == null
-                || television.MonsterApproach == null
-            )
+            if (!distractions.CanActivate(television) || television.InteractionPoint == null)
                 continue;
 
             Vector3 point = television.InteractionPoint.position;
@@ -80,5 +83,23 @@ public sealed class PlayerTelevisionInteraction : MonoBehaviour
         }
 
         return best;
+    }
+
+    /// <summary>Передаёт телевизоры общему обработчику E вместо отдельного чтения кнопки.</summary>
+    public System.Collections.Generic.IEnumerable<IInteractable> GetInteractionTargets()
+    {
+        foreach (Television television in televisions)
+        {
+            if (television == null || distractions == null)
+                continue;
+            Television target = television;
+            yield return new InteractionOption(
+                target.transform,
+                target.InteractionPoint,
+                "E — Включить телевизор",
+                () => distractions.CanActivate(target),
+                () => distractions.TryActivate(target)
+            );
+        }
     }
 }

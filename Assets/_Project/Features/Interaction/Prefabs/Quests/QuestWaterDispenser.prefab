@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4788822238868779936
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1724826254096471068}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1724826254096471068
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4788822238868779936}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.4, z: 0.7}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5745884533900839778}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7890983819963813569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5745884533900839778}
+  - component: {fileID: 2112493093337197163}
+  - component: {fileID: 437188436024878635}
+  m_Layer: 0
+  m_Name: QuestWaterDispenser
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5745884533900839778
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890983819963813569}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1483737181144462311}
+  - {fileID: 1724826254096471068}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &2112493093337197163
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890983819963813569}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38490334, y: 1.5, z: 0.54319423}
+  m_Center: {x: 0, y: 0.75, z: 0}
+--- !u!114 &437188436024878635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890983819963813569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a7650f76d3c9834bac1cb4d60d3be03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SinkInteraction
+  interactionPoint: {fileID: 1724826254096471068}
+--- !u!1001 &445310243586798232
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5745884533900839778}
+    m_Modifications:
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7423502
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7423502
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.7423502
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.000000014901161
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.03871335
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5540782989263929606, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+      propertyPath: m_Name
+      value: Prop_WaterDispenser
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+--- !u!4 &1483737181144462311 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1349184692115652991, guid: c2be69a0ef2607148be807a7d5af469d, type: 3}
+  m_PrefabInstance: {fileID: 445310243586798232}
+  m_PrefabAsset: {fileID: 0}
