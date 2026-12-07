@@ -51,11 +51,8 @@ public sealed class PlayerTelevisionInteraction : MonoBehaviour
         foreach (Television television in televisions)
         {
             if (
-                television == null
-                || !television.isActiveAndEnabled
-                || television.CurrentState != Television.State.Off
+                !distractions.CanActivate(television)
                 || television.InteractionPoint == null
-                || television.MonsterApproach == null
             )
                 continue;
 

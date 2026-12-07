@@ -12501,11 +12501,11 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1906138833}
     m_Modifications:
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.4
+      value: 0.40000007
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalScale.y
@@ -12513,11 +12513,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.4
+      value: 0.40000007
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -45.96
+      value: 4.040001
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12525,7 +12525,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.01
+      value: -4.49
       objectReference: {fileID: 0}
     - target: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
       propertyPath: m_LocalRotation.w
@@ -35354,6 +35354,7 @@ GameObject:
   - component: {fileID: 1857155240}
   - component: {fileID: 1857155241}
   - component: {fileID: 1857155242}
+  - component: {fileID: 1857155243}
   m_Layer: 0
   m_Name: Monster
   m_TagString: Untagged
@@ -35488,6 +35489,19 @@ MonoBehaviour:
   retreatCue: {fileID: 8300000, guid: 5bf26e62d8cea8c4aa79aa35d400ddec, type: 3}
   retreatVolume: 0.65
   stepDistance: 1.65
+--- !u!114 &1857155243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1857155237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75cdb7ed965d4ea0a60337c8e798596d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterAnimationDriver
+  movementThreshold: 0.05
 --- !u!1001 &1857189702
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -36372,6 +36386,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1112018268}
+  - {fileID: 1950719673}
   - {fileID: 981876850}
   m_Father: {fileID: 987646196}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -37328,6 +37343,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 162644461097060955, guid: a172a85ddfd50634dac7cca6f6bda643, type: 3}
   m_PrefabInstance: {fileID: 1949068750}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1950719673 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2622037803151710285, guid: 9b0ba2ee87ca1d74e893ac0a766ededf, type: 3}
+  m_PrefabInstance: {fileID: 607166437}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1953451830 stripped
 Transform:
@@ -47826,4 +47846,3 @@ SceneRoots:
   - {fileID: 2002928847}
   - {fileID: 369455708}
   - {fileID: 1280048460}
-  - {fileID: 607166437}
