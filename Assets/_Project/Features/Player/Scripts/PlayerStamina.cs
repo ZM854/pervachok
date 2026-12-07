@@ -19,6 +19,14 @@ public sealed class PlayerStamina : MonoBehaviour
     private float sprintUnlockThreshold = 20f;
 
     private bool requiresNewSprintPress;
+    public bool RequiresNewSprintPress => requiresNewSprintPress;
+
+    /// <summary>Восстанавливает запас и блокировку спринта при смене сцены.</summary>
+    public void Restore(float amount, bool requiresPress)
+    {
+        CurrentStamina = Mathf.Clamp(amount, 0f, maximumStamina);
+        requiresNewSprintPress = requiresPress;
+    }
 
     /// <summary>Текущий запас стамины игрока.</summary>
     public float CurrentStamina { get; private set; }

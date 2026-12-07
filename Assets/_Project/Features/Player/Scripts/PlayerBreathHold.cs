@@ -17,6 +17,14 @@ public sealed class PlayerBreathHold : MonoBehaviour
 
     private float cooldownRemaining;
 
+    /// <summary>Восстанавливает дыхание, не создавая нового нажатия C.</summary>
+    public void Restore(float available, float cooldown)
+    {
+        AvailableHoldTime = Mathf.Clamp(available, 0f, holdDuration);
+        cooldownRemaining = Mathf.Max(0f, cooldown);
+        RemainingHoldTime = 0f;
+    }
+
     /// <summary>Запас дыхания в секундах, общий для бега и задержки дыхания.</summary>
     public float AvailableHoldTime { get; private set; }
 
@@ -93,8 +101,12 @@ public sealed class PlayerBreathHold : MonoBehaviour
             return;
 
         cooldownRemaining = Mathf.Max(0f, cooldownRemaining - deltaTime);
-        AvailableHoldTime = CooldownDuration > 0f
-            ? Mathf.Min(holdDuration, AvailableHoldTime + holdDuration / CooldownDuration * deltaTime)
-            : holdDuration;
+        AvailableHoldTime =
+            CooldownDuration > 0f
+                ? Mathf.Min(
+                    holdDuration,
+                    AvailableHoldTime + holdDuration / CooldownDuration * deltaTime
+                )
+                : holdDuration;
     }
 }

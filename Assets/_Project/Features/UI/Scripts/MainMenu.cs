@@ -43,6 +43,7 @@ public sealed class MainMenu : MonoBehaviour
             return;
 
         isLoading = true;
+        DormitoryStoryCheckpoint.Clear();
         startButton.interactable = false;
         quitButton.interactable = false;
         statusText.text = "Загрузка…";

@@ -41,6 +41,10 @@ public sealed class LevelAttempt : MonoBehaviour
     private float previousTimeScale;
     private bool previousAudioPause;
     private FrameRequest pendingRequest;
+    private bool scriptedTransition;
+
+    /// <summary>Не позволяет паузе или исходу прервать сценовую смену этажа.</summary>
+    public void SetScriptedTransition(bool active) => scriptedTransition = active;
 
     /// <summary>Текущее состояние попытки.</summary>
     public AttemptState State { get; private set; } = AttemptState.Playing;
@@ -74,6 +78,8 @@ public sealed class LevelAttempt : MonoBehaviour
         string scenePath = gameObject.scene.path;
         AttemptState previousState = State;
         SetState(AttemptState.Loading);
+        if (AnomalyTransition.TryRestartPreloaded(scenePath))
+            return;
 
         string failureReason;
         try
@@ -129,6 +135,8 @@ public sealed class LevelAttempt : MonoBehaviour
 
     private void HandleCancel(InputAction.CallbackContext context)
     {
+        if (scriptedTransition)
+            return;
         if (State == AttemptState.Paused)
             Resume();
         else
@@ -147,7 +155,12 @@ public sealed class LevelAttempt : MonoBehaviour
 
     private void QueueRequest(FrameRequest request)
     {
-        if (isActiveAndEnabled && State == AttemptState.Playing && request > pendingRequest)
+        if (
+            !scriptedTransition
+            && isActiveAndEnabled
+            && State == AttemptState.Playing
+            && request > pendingRequest
+        )
             pendingRequest = request;
     }
 
