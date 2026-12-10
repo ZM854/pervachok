@@ -23,6 +23,7 @@ public sealed class LevelAttempt : MonoBehaviour
     {
         None,
         Pause,
+        StoryTransition,
         ExitReached,
         PlayerCaught,
     }
@@ -41,10 +42,21 @@ public sealed class LevelAttempt : MonoBehaviour
     private float previousTimeScale;
     private bool previousAudioPause;
     private FrameRequest pendingRequest;
+    private Action pendingStoryTransition;
     private bool scriptedTransition;
 
     /// <summary>Не позволяет паузе или исходу прервать сценовую смену этажа.</summary>
     public void SetScriptedTransition(bool active) => scriptedTransition = active;
+
+    /// <summary>Откладывает сюжетное действие до проверки поимки в этом же кадре.</summary>
+    public bool TryQueueStoryTransition(Action begin)
+    {
+        if (begin == null || !QueueRequest(FrameRequest.StoryTransition))
+            return false;
+
+        pendingStoryTransition = begin;
+        return true;
+    }
 
     /// <summary>Текущее состояние попытки.</summary>
     public AttemptState State { get; private set; } = AttemptState.Playing;
@@ -130,6 +142,7 @@ public sealed class LevelAttempt : MonoBehaviour
             cancelAction.performed -= HandleCancel;
 
         pendingRequest = FrameRequest.None;
+        pendingStoryTransition = null;
         SetGameplaySuspended(false);
     }
 
@@ -153,15 +166,18 @@ public sealed class LevelAttempt : MonoBehaviour
         QueueRequest(FrameRequest.ExitReached);
     }
 
-    private void QueueRequest(FrameRequest request)
+    private bool QueueRequest(FrameRequest request)
     {
         if (
-            !scriptedTransition
-            && isActiveAndEnabled
-            && State == AttemptState.Playing
-            && request > pendingRequest
+            scriptedTransition
+            || !isActiveAndEnabled
+            || State != AttemptState.Playing
+            || request <= pendingRequest
         )
-            pendingRequest = request;
+            return false;
+
+        pendingRequest = request;
+        return true;
     }
 
     private void LateUpdate()
@@ -170,13 +186,22 @@ public sealed class LevelAttempt : MonoBehaviour
             return;
 
         // К этому моменту обработаны вход в триггер и проверка поимки монстром.
-        AttemptState nextState = pendingRequest switch
+        FrameRequest request = pendingRequest;
+        Action storyTransition = pendingStoryTransition;
+        pendingRequest = FrameRequest.None;
+        pendingStoryTransition = null;
+        if (request == FrameRequest.StoryTransition)
+        {
+            storyTransition?.Invoke();
+            return;
+        }
+
+        AttemptState nextState = request switch
         {
             FrameRequest.PlayerCaught => AttemptState.Lost,
             FrameRequest.ExitReached => AttemptState.Won,
             _ => AttemptState.Paused,
         };
-        pendingRequest = FrameRequest.None;
         SetState(nextState);
     }
 

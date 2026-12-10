@@ -22,6 +22,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     private bool available;
     private bool visible = true;
     private bool anomaly;
+    private bool returning;
     public TMP_FontAsset Font => font;
     public bool Visible => visible;
 
@@ -29,13 +30,15 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         PlayerInputReader reader,
         PlayerInteraction selector,
         CookingInventory items,
-        bool anomalous
+        bool anomalous,
+        bool returned
     )
     {
         input = reader;
         interaction = selector;
         inventory = items;
         anomaly = anomalous;
+        returning = returned;
         visible = anomalous ? DormitoryStoryCheckpoint.NotebookVisible : true;
         Canvas canvas = CreateCanvas("Story UI", transform, 100);
         notebook = Panel(
@@ -63,7 +66,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             "Мои дела",
             new Color(0.12f, 0.1f, 0.08f)
         );
-        rows = new TMP_Text[5];
+        rows = new TMP_Text[4];
         for (int i = 0; i < rows.Length; i++)
         {
             rows[i] = Text(
@@ -144,20 +147,19 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             "Найти кастрюлю",
             "Добыть сосиску",
             "Приготовить сосиску",
-            "Съесть сосиску",
-            "Найти выход",
+            anomaly ? "Найти лифт"
+            : returning ? "Съесть сосиску на кухне"
+            : "Съесть сосиску",
         };
         bool[] done =
         {
             inventory.FoundPot,
             inventory.FoundSausage,
             inventory.MealPrepared,
-            false,
-            false,
+            inventory.MealEaten,
         };
         for (int i = 0; i < rows.Length; i++)
         {
-            rows[i].gameObject.SetActive(i < 4 || anomaly);
             rows[i].text = (i + 1) + ". " + labels[i];
             rows[i].fontStyle =
                 FontStyles.Bold | (done[i] ? FontStyles.Strikethrough : FontStyles.Normal);

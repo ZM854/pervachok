@@ -4,6 +4,13 @@ using UnityEngine;
 public static class DormitoryStoryCheckpoint
 {
     public static bool Active { get; set; }
+    public static bool Returning { get; set; }
+    public static (
+        Vector3 Position,
+        Quaternion Rotation,
+        float CameraYaw,
+        float CameraPitch
+    )? ElevatorPose { get; set; }
     public static bool WithWater { get; set; }
     public static bool NotebookVisible { get; set; } = true;
     public static Vector3 LocalPosition { get; set; }
@@ -18,7 +25,8 @@ public static class DormitoryStoryCheckpoint
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Clear()
     {
-        Active = WithWater = false;
+        Active = WithWater = Returning = false;
+        ElevatorPose = null;
         NotebookVisible = true;
     }
 }

@@ -9,6 +9,7 @@ public sealed class CookingInventory : MonoBehaviour
     public bool HasWater { get; private set; }
     public bool MealPlaced { get; private set; }
     public bool MealPrepared { get; private set; }
+    public bool MealEaten { get; private set; }
     public event Action Changed;
 
     public bool Collect(bool pot)
@@ -43,11 +44,21 @@ public sealed class CookingInventory : MonoBehaviour
         Changed?.Invoke();
     }
 
-    /// <summary>В аномалии приготовление завершено, но еда так и не съедена.</summary>
-    public void RestoreAnomaly()
+    /// <summary>Восстанавливает готовый рецепт при смене этажа.</summary>
+    public void RestorePrepared(bool withWater)
     {
         FoundPot = FoundSausage = MealPlaced = MealPrepared = true;
-        HasWater = DormitoryStoryCheckpoint.WithWater;
+        HasWater = withWater;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Отмечает поедание готовой сосиски один раз за попытку.</summary>
+    public void EatMeal()
+    {
+        if (!MealPrepared || MealEaten)
+            return;
+
+        MealEaten = true;
         Changed?.Invoke();
     }
 }

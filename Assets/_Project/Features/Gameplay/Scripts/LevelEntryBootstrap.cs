@@ -25,6 +25,7 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
 
     private void Start()
     {
+        bool returning = !anomalous && DormitoryStoryCheckpoint.Returning;
         CookingInventory items = player.GetComponent<CookingInventory>();
         PlayerInteraction selector = player.GetComponent<PlayerInteraction>();
         List<IInteractable> targets = new();
@@ -34,6 +35,8 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
             {
                 if (behaviour is IInteractable target)
                     targets.Add(target);
+                if (returning && behaviour is CookingPickup)
+                    behaviour.gameObject.SetActive(false);
                 if (behaviour is TelevisionInteractionPrompt or ElevatorInteractionPrompt)
                     behaviour.enabled = false;
             }
@@ -45,11 +48,12 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
         if (elevator != null)
             targets.AddRange(elevator.GetInteractionTargets());
         selector.Initialize(scenario, targets);
-        if (!anomalous)
+        if (!anomalous && !returning)
             DormitoryStoryCheckpoint.Clear();
+        if (returning || (anomalous && DormitoryStoryCheckpoint.Active))
+            items.RestorePrepared(DormitoryStoryCheckpoint.WithWater);
         if (anomalous && DormitoryStoryCheckpoint.Active)
         {
-            items.RestoreAnomaly();
             player
                 .GetComponent<PlayerMovement>()
                 .Teleport(
@@ -70,11 +74,15 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
                 .GetComponent<PlayerBreathHold>()
                 .Restore(DormitoryStoryCheckpoint.Breath, DormitoryStoryCheckpoint.BreathCooldown);
         }
-        notebook.Initialize(player, selector, items, anomalous);
-        if (anomalous)
+        notebook.Initialize(player, selector, items, anomalous, returning);
+        if (anomalous || returning)
         {
             notebook.ShowNotebook();
-            notebook.Say("Куда всё исчезло?.. Нужно найти выход.");
+            notebook.Say(
+                returning
+                    ? "Я снова дома. Теперь можно поесть."
+                    : "Куда всё исчезло?.. Нужно найти выход."
+            );
         }
         AnomalyTransition.NotifyEntryReady(gameObject.scene.path, player, kitchenAnchor);
     }

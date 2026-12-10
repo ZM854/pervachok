@@ -17,6 +17,9 @@ public sealed class ThirdPersonCamera : MonoBehaviour
     [SerializeField, Min(0f)]
     private float focusHeight = 1.45f;
 
+    /// <summary>Временное вертикальное смещение камеры во время поездки.</summary>
+    public float VerticalOffset { get; set; }
+
     [SerializeField, Min(0.1f)]
     private float distance = 3.3380383f;
 
@@ -77,7 +80,7 @@ public sealed class ThirdPersonCamera : MonoBehaviour
             return;
 
         Transform player = target.transform;
-        Vector3 focus = player.position + Vector3.up * focusHeight;
+        Vector3 focus = player.position + Vector3.up * (focusHeight + VerticalOffset);
         Vector3 offsetDirection = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
         float cameraDistance = FindClearDistance(focus, offsetDirection, player);
         transform.SetPositionAndRotation(
