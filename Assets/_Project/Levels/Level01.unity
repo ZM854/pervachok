@@ -7278,6 +7278,7 @@ GameObject:
   m_Component:
   - component: {fileID: 330652382}
   - component: {fileID: 330652381}
+  - component: {fileID: 330652383}
   m_Layer: 0
   m_Name: Level Attempt
   m_TagString: Untagged
@@ -7300,6 +7301,7 @@ MonoBehaviour:
   monster: {fileID: 1857155241}
   exitTrigger: {fileID: 0}
   playerInput: {fileID: 1035930327}
+  monsterScare: {fileID: 330652383}
 --- !u!4 &330652382
 Transform:
   m_ObjectHideFlags: 0
@@ -7315,6 +7317,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1280048460}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &330652383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330652380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70699f22cbc42e1489399ceef92c83f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterScareSequence
+  playerCamera: {fileID: 1657246944}
+  playerEyes: {fileID: 1670817654}
+  playerVisual: {fileID: 749228030}
+  monsterAgent: {fileID: 1857155239}
+  monsterVisual: {fileID: 1544721280}
+  monsterFace: {fileID: 1829674081}
+  monsterAnimation: {fileID: 1857155243}
+  animationState: 
+  turnDuration: 0.1
+  closeUpDuration: 1
+  fieldOfView: 65
+  shakeDegrees: 5.8
 --- !u!1 &331214463
 GameObject:
   m_ObjectHideFlags: 0
@@ -11260,6 +11286,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 162644461097060955, guid: a172a85ddfd50634dac7cca6f6bda643, type: 3}
   m_PrefabInstance: {fileID: 528752495}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &532447467 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1537528399051578724, guid: 256253962de8df548aecbd3114db31b0, type: 3}
+  m_PrefabInstance: {fileID: 1544721279}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &534017358
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15192,6 +15223,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1211913747}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &749228030 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 677421170559471830, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
+  m_PrefabInstance: {fileID: 1035930323}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &752362610
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21242,6 +21278,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 651071848341918838, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
       insertIndex: -1
       addedObject: {fileID: 164135624}
+    - targetCorrespondingSourceObject: {fileID: 651071848341918838, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1670817654}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 3814658749614759767, guid: 619939a7016a7b048bc42fbfe4e8a189, type: 3}
       insertIndex: -1
@@ -29139,6 +29178,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 162644461097060955, guid: a172a85ddfd50634dac7cca6f6bda643, type: 3}
   m_PrefabInstance: {fileID: 1444791249}
   m_PrefabAsset: {fileID: 0}
+--- !u!223 &1445033009 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 2494604173917209591, guid: c5da645120806414fb915c3627eaf04f, type: 3}
+  m_PrefabInstance: {fileID: 1333224017}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1447861634
 GameObject:
   m_ObjectHideFlags: 0
@@ -30762,7 +30806,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: -5117700066308340382, guid: 256253962de8df548aecbd3114db31b0, type: 3}
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -1537528399051578724, guid: 256253962de8df548aecbd3114db31b0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1829674081}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 256253962de8df548aecbd3114db31b0, type: 3}
       insertIndex: -1
@@ -32521,6 +32568,37 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelNavigationAnchor
   areaId: "Room-\u04267"
+--- !u!1 &1670817653
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1670817654}
+  m_Layer: 0
+  m_Name: Scare Eyes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1670817654
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670817653}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.43, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1035930328}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1682136631
 GameObject:
   m_ObjectHideFlags: 0
@@ -32775,6 +32853,14 @@ PrefabInstance:
       propertyPath: attempt
       value: 
       objectReference: {fileID: 330652381}
+    - target: {fileID: 8338778661301039846, guid: a0832290682084f4d82bf7fd599fdc35, type: 3}
+      propertyPath: gameplayHud
+      value: 
+      objectReference: {fileID: 1445033009}
+    - target: {fileID: 8338778661301039846, guid: a0832290682084f4d82bf7fd599fdc35, type: 3}
+      propertyPath: objectiveNotebook
+      value: 
+      objectReference: {fileID: 1872746411}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -35336,6 +35422,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 162644461097060955, guid: a172a85ddfd50634dac7cca6f6bda643, type: 3}
   m_PrefabInstance: {fileID: 1822931623}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1829674080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1829674081}
+  m_Layer: 0
+  m_Name: Scare Focus
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1829674081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829674080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.00009982222, y: 0.00048140818, z: 0.0033205124}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 532447467}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1832127723
 GameObject:
   m_ObjectHideFlags: 0

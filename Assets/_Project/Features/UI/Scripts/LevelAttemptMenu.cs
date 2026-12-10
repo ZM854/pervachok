@@ -28,6 +28,12 @@ public sealed class LevelAttemptMenu : MonoBehaviour
     [SerializeField]
     private Button quitButton;
 
+    [SerializeField]
+    private Canvas gameplayHud;
+
+    [SerializeField]
+    private ObjectiveNotebook objectiveNotebook;
+
     private void OnEnable()
     {
         if (attempt == null)
@@ -49,12 +55,15 @@ public sealed class LevelAttemptMenu : MonoBehaviour
         resumeButton.onClick.RemoveListener(attempt.Resume);
         restartButton.onClick.RemoveListener(attempt.Restart);
         quitButton.onClick.RemoveListener(attempt.RequestQuit);
+        SetHudVisible(true);
     }
 
     private void ShowState(LevelAttempt.AttemptState state)
     {
         eventSystem.SetSelectedGameObject(null);
-        if (state == LevelAttempt.AttemptState.Playing)
+        bool caught = state == LevelAttempt.AttemptState.Caught;
+        SetHudVisible(!caught);
+        if (state == LevelAttempt.AttemptState.Playing || caught)
         {
             overlay.SetActive(false);
             return;
@@ -79,5 +88,13 @@ public sealed class LevelAttemptMenu : MonoBehaviour
             Button firstButton = paused ? resumeButton : restartButton;
             eventSystem.SetSelectedGameObject(firstButton.gameObject);
         }
+    }
+
+    private void SetHudVisible(bool visible)
+    {
+        if (gameplayHud != null)
+            gameplayHud.enabled = visible;
+        if (objectiveNotebook != null)
+            objectiveNotebook.SetPresentationVisible(visible);
     }
 }

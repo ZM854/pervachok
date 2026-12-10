@@ -14,6 +14,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     private PlayerInputReader input;
     private PlayerInteraction interaction;
     private CookingInventory inventory;
+    private Canvas storyCanvas;
     private GameObject notebook;
     private TMP_Text[] rows;
     private TMP_Text narrative;
@@ -40,10 +41,10 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         anomaly = anomalous;
         returning = returned;
         visible = anomalous ? DormitoryStoryCheckpoint.NotebookVisible : true;
-        Canvas canvas = CreateCanvas("Story UI", transform, 100);
+        storyCanvas = CreateCanvas("Story UI", transform, 100);
         notebook = Panel(
             "Notebook",
-            canvas.transform,
+            storyCanvas.transform,
             new Vector2(1, 1),
             new Vector2(-24, -24),
             new Vector2(360, 500),
@@ -93,7 +94,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         );
         narrative = Text(
             "Thought",
-            canvas.transform,
+            storyCanvas.transform,
             new Vector2(0.5f, 0),
             new Vector2(0, 65),
             new Vector2(1000, 70),
@@ -103,7 +104,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         );
         prompt = Text(
             "Interaction",
-            canvas.transform,
+            storyCanvas.transform,
             new Vector2(0.5f, 0),
             new Vector2(0, 145),
             new Vector2(800, 44),
@@ -122,6 +123,13 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     {
         available = true;
         notebook.SetActive(visible);
+    }
+
+    /// <summary>Скрывает весь сюжетный интерфейс на время крупного плана.</summary>
+    public void SetPresentationVisible(bool visible)
+    {
+        if (storyCanvas != null)
+            storyCanvas.enabled = visible;
     }
 
     private void Update()
