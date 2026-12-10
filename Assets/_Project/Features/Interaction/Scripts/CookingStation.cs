@@ -36,9 +36,13 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
     [SerializeField]
     private Material cloudMaterial;
 
+    [SerializeField]
+    private AudioClip boilingLoop;
+
     [SerializeField, Min(1f)]
     private float cookingDuration = 8f;
     private CookingEffects effects;
+    private System.Action finishReturnedMeal;
     public CookingState State { get; private set; }
     public Transform InteractionPoint => interactionPoint != null ? interactionPoint : transform;
 
@@ -52,24 +56,40 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
     public bool CanInteract(PlayerInteraction player) =>
         isActiveAndEnabled
         && player.Inventory != null
-        && player.Scenario != null
-        && !player.Scenario.AnomalyStarted
         && (
-            State == CookingState.Ready
+            finishReturnedMeal != null
             || (
-                State == CookingState.Empty
-                && player.Inventory.FoundPot
-                && player.Inventory.FoundSausage
+                player.Scenario != null
+                && !player.Scenario.AnomalyStarted
+                && (
+                    State == CookingState.Ready
+                    || (
+                        State == CookingState.Empty
+                        && player.Inventory.FoundPot
+                        && player.Inventory.FoundSausage
+                    )
+                )
             )
         );
 
-    public string GetPrompt(PlayerInteraction player) =>
-        State == CookingState.Ready ? "E — Забрать кастрюлю" : "E — Поставить кастрюлю и сосиску";
+    public string GetPrompt(PlayerInteraction player)
+    {
+        if (finishReturnedMeal != null)
+            return player.Inventory.MealEaten ? "E — Вернуться в меню" : "E — Съесть сосиску";
+        return State == CookingState.Ready
+            ? "E — Забрать кастрюлю"
+            : "E — Поставить кастрюлю и сосиску";
+    }
 
     public void Interact(PlayerInteraction player)
     {
         if (!CanInteract(player))
             return;
+        if (finishReturnedMeal != null)
+        {
+            finishReturnedMeal();
+            return;
+        }
         if (State == CookingState.Ready)
         {
             player.Scenario.BeginAnomaly(this);
@@ -83,7 +103,7 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
         filledPot.SetActive(water);
         rawSausage.SetActive(true);
         cookedSausage.SetActive(false);
-        effects.BeginCooking(effectPoint, water, cloudMaterial);
+        effects.BeginCooking(effectPoint, water, cloudMaterial, boilingLoop);
         player.Scenario.PreloadAnomaly();
         player.Scenario.Say(water ? "Нужно немного подождать…" : "Кажется, чего-то не хватает…");
         StartCoroutine(Cook(player));
@@ -93,6 +113,7 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
     {
         yield return new WaitForSeconds(cookingDuration);
         State = CookingState.Ready;
+        effects.StopCookingSound();
         rawSausage.SetActive(false);
         cookedSausage.SetActive(true);
         player.Inventory.FinishCooking();
@@ -104,5 +125,24 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
         State = CookingState.Removed;
         mealVisuals.SetActive(false);
         effects.StopCooking();
+    }
+
+    /// <summary>Возвращает готовую еду на плиту после поездки.</summary>
+    public void RestoreMeal(bool water, System.Action onFinish)
+    {
+        finishReturnedMeal = onFinish;
+        State = CookingState.Ready;
+        mealVisuals.SetActive(true);
+        dryPot.SetActive(!water);
+        filledPot.SetActive(water);
+        rawSausage.SetActive(false);
+        cookedSausage.SetActive(true);
+    }
+
+    /// <summary>Убирает съеденную сосиску, оставляя кастрюлю на плите.</summary>
+    public void ShowEatenMeal()
+    {
+        State = CookingState.Removed;
+        cookedSausage.SetActive(false);
     }
 }

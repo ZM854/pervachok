@@ -11,6 +11,7 @@ public sealed class PlayerInteraction : MonoBehaviour
     private readonly List<IInteractable> targets = new();
     private PlayerInputReader input;
     private CharacterController body;
+    private PlayerMovement movement;
     public IInteractable CurrentTarget { get; private set; }
     public CookingInventory Inventory { get; private set; }
     public DormitoryIntroScenario Scenario { get; private set; }
@@ -21,6 +22,7 @@ public sealed class PlayerInteraction : MonoBehaviour
     {
         input = GetComponent<PlayerInputReader>();
         body = GetComponent<CharacterController>();
+        movement = GetComponent<PlayerMovement>();
         Inventory = GetComponent<CookingInventory>();
     }
 
@@ -39,6 +41,8 @@ public sealed class PlayerInteraction : MonoBehaviour
         if (Time.timeScale <= 0f || !input.IsGameplayInputEnabled || !InteractionEnabled)
             return;
         Vector3 origin = transform.TransformPoint(body.center);
+        Vector3 viewForward =
+            movement != null ? movement.ViewRotation * Vector3.forward : transform.forward;
         float bestScore = float.PositiveInfinity;
         foreach (IInteractable target in targets)
         {
@@ -75,8 +79,7 @@ public sealed class PlayerInteraction : MonoBehaviour
             }
             if (blocked)
                 continue;
-            float score =
-                distance + (1f - Vector3.Dot(transform.forward, offset.normalized)) * 0.3f;
+            float score = distance + (1f - Vector3.Dot(viewForward, offset.normalized)) * 0.3f;
             if (score >= bestScore)
                 continue;
             bestScore = score;

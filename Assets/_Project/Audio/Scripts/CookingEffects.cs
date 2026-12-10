@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Создаёт пар или дым и звуки воды и приготовления без дополнительных сторонних ассетов.</summary>
+/// <summary>Создаёт пар или дым и воспроизводит звуки воды и приготовления.</summary>
 public sealed class CookingEffects : MonoBehaviour
 {
     private AudioSource source;
@@ -29,10 +29,13 @@ public sealed class CookingEffects : MonoBehaviour
         source.Play();
     }
 
-    public void BeginCooking(Transform point, bool water, Material template)
+    public void BeginCooking(Transform point, bool water, Material template, AudioClip boilingLoop)
     {
         EnsureSource();
-        ReplaceClip(!water);
+        if (water && boilingLoop != null)
+            source.clip = boilingLoop;
+        else
+            ReplaceClip(!water);
         source.loop = true;
         source.Play();
         GameObject cloud = new(water ? "Steam" : "Smoke");
@@ -118,10 +121,16 @@ public sealed class CookingEffects : MonoBehaviour
         source.clip = generatedClip;
     }
 
-    public void StopCooking()
+    /// <summary>Останавливает звук готовки, когда еда готова.</summary>
+    public void StopCookingSound()
     {
         if (source != null)
             source.Stop();
+    }
+
+    public void StopCooking()
+    {
+        StopCookingSound();
         if (particles != null)
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }

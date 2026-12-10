@@ -29,6 +29,9 @@ public sealed class DormitoryIntroScenario : MonoBehaviour
 
     private IEnumerator Start()
     {
+        if (DormitoryStoryCheckpoint.Returning)
+            yield break;
+
         interaction = player.GetComponent<PlayerInteraction>();
         interaction.InteractionEnabled = false;
         yield return notebook.Type("Пора бы приготовить покушать…", 2f);

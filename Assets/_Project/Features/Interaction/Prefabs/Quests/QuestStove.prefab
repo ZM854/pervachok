@@ -108,6 +108,7 @@ MonoBehaviour:
   cookedSausage: {fileID: 7079490051973836641}
   effectPoint: {fileID: 7488641263050153266}
   cloudMaterial: {fileID: 2100000, guid: 8bbde50f43b3139468bb8acffc0ec83f, type: 2}
+  boilingLoop: {fileID: 8300000, guid: 9976e66fc31744c3a8b269f16d4d9554, type: 3}
   cookingDuration: 8
 --- !u!1 &7817399574829370059
 GameObject:

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 /// <summary>Управляет поведением слепого монстра в Level01.</summary>
@@ -22,11 +21,13 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         BreakingDistraction,
         RunningPast,
         WaitingNearLastPosition,
-        RunningToNearbyRoom,
     }
 
     [SerializeField]
     private Transform player;
+
+    [SerializeField]
+    private Camera playerCamera;
 
     [SerializeField]
     private Transform environment;
@@ -77,16 +78,16 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private float chaseSpeed = 11f;
 
     [SerializeField, Min(0f)]
-    private float shortRetreatDistance = 36f;
+    private float shortRetreatDistance = 50f;
 
     [SerializeField, Min(0f)]
-    private float shortRetreatDuration = 6f;
+    private float shortRetreatDuration = 8f;
 
     [SerializeField, Min(0f)]
-    private float longRetreatDistance = 60f;
+    private float longRetreatDistance = 80f;
 
     [SerializeField, Min(0f)]
-    private float longRetreatDuration = 9f;
+    private float longRetreatDuration = 12f;
 
     [SerializeField, Range(0f, 1f)]
     private float longRetreatChance = 0.2f;
@@ -96,9 +97,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     [SerializeField, Min(0f)]
     private float distractionSpeed = 6.5f;
-
-    [SerializeField, Min(0f)]
-    private float postDistractionGrace = 5f;
 
     [SerializeField, Min(0f)]
     private float runPastSpeed = 11f;
@@ -115,38 +113,26 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     [SerializeField, Min(0.1f)]
     private float runPastTimeout = 5f;
 
-    [SerializeField, Min(0.1f)]
-    private float nearbyRoomReturnDelay = 6f;
-
-    [SerializeField, Min(0f)]
-    [FormerlySerializedAs("teleportMinimumDistance")]
-    private float nearbyRoomMinimumDistance = 8f;
-
-    [SerializeField, Min(0.1f)]
-    [FormerlySerializedAs("teleportRadius")]
-    private float nearbyRoomRadius = 30f;
+    [SerializeField, Tooltip("Интервал без погони до перемещения, в секундах игрового времени.")]
+    private Vector2 relocationInterval = new(20f, 30f);
 
     [SerializeField, Min(1f)]
     private float inspectionDistance = 2.5f;
 
     [SerializeField, Min(0f)]
-    private float postRetreatQuietGrace = 2.5f;
+    private float postRetreatQuietGrace = 4f;
 
-    [SerializeField, Min(0.1f)]
-    private float nearbyRoomRunSpeed = 8.5f;
+    private const float RelocationRetryDelay = 1f;
 
     private Vector3 inspectionDestination;
     private Vector3 lastRetreatPosition;
     private float nextRetreatSafetyCheck;
-    private Vector3 nearbyRoomDestination;
-    private float nearbyRoomRunUntil;
     private float ignoreQuietNoiseUntil;
-    private float nearbyRoomReturnAt = float.PositiveInfinity;
+    private float relocationAt;
 
     private float waitNearUntil;
     private float runPastUntil;
-    private float unseenSeconds;
-    private float nextRoomRunTry;
+    private State currentState;
 
     private bool PlayerIsHidden => playerBreathHold != null && playerBreathHold.IsHoldingBreath;
 
@@ -154,6 +140,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private NavMeshMonsterHearing hearing;
     private LevelMonsterNavigation navigation;
     private PlayerBreathHold playerBreathHold;
+    private PlayerMovement playerMovement;
     private float nextAreaUpdate;
     private float nextPatrolDecision;
     private int patrolLegs;
@@ -175,14 +162,23 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     private int remainingRetreatLegs;
     private bool hasCaughtPlayer;
 
-    private float suddenMoveBlockedUntil;
     private Transform distractionTarget;
     private Vector3 distractionDestination;
     private float distractionBreakDuration;
     private float breakEndsAt;
 
     /// <summary>Текущее игровое состояние монстра.</summary>
-    public State CurrentState { get; private set; }
+    public State CurrentState
+    {
+        get => currentState;
+        private set
+        {
+            if (currentState == State.Chasing && value != State.Chasing)
+                ScheduleRelocation();
+
+            currentState = value;
+        }
+    }
 
 #if UNITY_EDITOR
     /// <summary>Последний сигнал, принятый монстром для обработки в Play Mode.</summary>
@@ -233,7 +229,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             return false;
 
         distractionTarget = approach;
-        nearbyRoomReturnAt = float.PositiveInfinity;
         distractionBreakDuration = breakDuration;
         heardAction = null;
         heardBreath = null;
@@ -258,25 +253,20 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         agent = GetComponent<NavMeshAgent>();
         hearing = GetComponent<NavMeshMonsterHearing>();
         playerBreathHold = player != null ? player.GetComponent<PlayerBreathHold>() : null;
+        playerMovement = player != null ? player.GetComponent<PlayerMovement>() : null;
     }
 
     private void OnEnable()
     {
-        unseenSeconds = 0f;
-        nextRoomRunTry = 0f;
-        nearbyRoomReturnAt = float.PositiveInfinity;
+        ScheduleRelocation();
         hearing.NoiseHeard += HandleNoise;
     }
 
     private void OnDisable()
     {
-        unseenSeconds = 0f;
-        nextRoomRunTry = 0f;
         waitNearUntil = 0f;
         runPastUntil = 0f;
         ignoreQuietNoiseUntil = 0f;
-        nearbyRoomReturnAt = float.PositiveInfinity;
-        nearbyRoomRunUntil = 0f;
 
         bool cancelledDistraction = IsDistracted;
         Transform approach = distractionTarget;
@@ -284,7 +274,7 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         if (agent.isOnNavMesh)
             agent.ResetPath();
 
-        CurrentState = State.KeepingDistance;
+        currentState = State.KeepingDistance;
         navigation = null;
         nextAreaUpdate = 0f;
         nextPatrolDecision = 0f;
@@ -297,7 +287,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         LastHeardNoise = null;
 #endif
         distractionTarget = null;
-        suddenMoveBlockedUntil = 0f;
         if (cancelledDistraction)
             DistractionEnded?.Invoke(approach, false);
     }
@@ -309,7 +298,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         if (IsDistracted)
         {
-            unseenSeconds = 0f;
             UpdateDistraction();
             return;
         }
@@ -320,12 +308,10 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         navigation ??= new LevelMonsterNavigation(agent, environment);
         ResolveNoise();
 
-        UpdateUnseenTimer();
-
         switch (CurrentState)
         {
             case State.KeepingDistance:
-                if (!TryStartNearbyRoomRun())
+                if (!TryRelocate())
                     UpdatePatrol();
                 break;
             case State.CheckingBreath:
@@ -342,9 +328,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
                 break;
             case State.RunningPast:
                 UpdateRunningPast();
-                break;
-            case State.RunningToNearbyRoom:
-                UpdateNearbyRoomRun();
                 break;
             case State.WaitingNearLastPosition:
                 UpdateWaitingNearLastPosition();
@@ -418,8 +401,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
         )
             return;
 
-        unseenSeconds = 0f;
-
 #if UNITY_EDITOR
         LastHeardNoise = (noise, acousticDistance);
 #endif
@@ -453,7 +434,10 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         // Тихие сигналы не отменяют уже выбранный исход встречи и последующий отход.
         if (
-            CurrentState is State.CheckingLastHeardArea or State.WaitingNearLastPosition or State.RunningPast
+            CurrentState
+            is State.CheckingLastHeardArea
+                or State.WaitingNearLastPosition
+                or State.RunningPast
         )
         {
             breath = null;
@@ -489,7 +473,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
             if (!navigation.TryCheckArea(noise.Position))
                 return;
 
-            nearbyRoomReturnAt = float.PositiveInfinity;
             CurrentState = State.CheckingBreath;
             agent.speed = breathCheckSpeed;
             lastCloseBreathAt = float.NegativeInfinity;
@@ -545,7 +528,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         bool started = CurrentState != State.Chasing;
         ignoreQuietNoiseUntil = 0f;
-        nearbyRoomReturnAt = float.PositiveInfinity;
         lastSignalPosition = source;
         lastSignalAt = Time.time;
         CurrentState = State.Chasing;
@@ -660,56 +642,45 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void FinishRetreat()
     {
-        // Два независимых срока: тихий уход и возвращение монстра отсчитываются одновременно.
         ignoreQuietNoiseUntil = Time.time + postRetreatQuietGrace;
-        nearbyRoomReturnAt = Time.time + nearbyRoomReturnDelay;
         heardAction = null;
         heardBreath = null;
         lastCloseBreathAt = float.NegativeInfinity;
         firstCloseBreathAt = 0f;
-        unseenSeconds = 0f;
         patrolLegs = 0;
         ReturnToPatrol();
     }
 
-    private bool TryStartNearbyRoomRun()
+    private void ScheduleRelocation()
     {
-        if (
-            (Time.time < nearbyRoomReturnAt && unseenSeconds < nearbyRoomReturnDelay)
-            || Time.time < nextRoomRunTry
-            || Time.time < suddenMoveBlockedUntil
-            || Time.time < ignoreQuietNoiseUntil
-            || player == null
-        )
-            return false;
-
-        nextRoomRunTry = Time.time + 1f;
-        if (
-            !navigation.TryRunToNearbyRoom(
-                player.position,
-                nearbyRoomMinimumDistance,
-                nearbyRoomRadius,
-                out nearbyRoomDestination,
-                out float routeLength
-            )
-        )
-            return false;
-
-        unseenSeconds = 0f;
-        nearbyRoomReturnAt = float.PositiveInfinity;
-        CurrentState = State.RunningToNearbyRoom;
-        agent.speed = nearbyRoomRunSpeed;
-        nearbyRoomRunUntil = Time.time + routeLength / Mathf.Max(0.1f, nearbyRoomRunSpeed) + 5f;
-        return true;
+        float earliest = Mathf.Max(0.1f, Mathf.Min(relocationInterval.x, relocationInterval.y));
+        float latest = Mathf.Max(earliest, Mathf.Max(relocationInterval.x, relocationInterval.y));
+        relocationAt = Time.time + Random.Range(earliest, latest);
     }
 
-    private void UpdateNearbyRoomRun()
+    private bool TryRelocate()
     {
-        if (HasActivePath() && Time.time < nearbyRoomRunUntil)
-            return;
+        if (
+            Time.time < relocationAt
+            || Time.time < ignoreQuietNoiseUntil
+            || player == null
+            || playerCamera == null
+            || !playerCamera.isActiveAndEnabled
+        )
+            return false;
 
-        // Новая цель выбрана один раз: не следим за перемещением игрока сквозь стены.
+        Vector3 movement =
+            playerMovement != null ? playerMovement.HorizontalVelocity : Vector3.zero;
+        if (!navigation.TryRelocate(player.position, movement, playerCamera, hearing))
+        {
+            relocationAt = Time.time + RelocationRetryDelay;
+            return false;
+        }
+
+        ScheduleRelocation();
+        patrolLegs = 0;
         ReturnToPatrol();
+        return true;
     }
 
     private void UpdateDistraction()
@@ -753,9 +724,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
     {
         Transform target = distractionTarget;
         distractionTarget = null;
-        if (completed)
-            suddenMoveBlockedUntil = Time.time + postDistractionGrace;
-
         ReturnToPatrol();
         DistractionEnded?.Invoke(target, completed);
     }
@@ -809,7 +777,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
     private void BeginRetreat()
     {
-        nearbyRoomReturnAt = float.PositiveInfinity;
         if (!navigation.PrepareRetreatFrom(lastSignalPosition))
         {
             FinishRetreat();
@@ -823,7 +790,6 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         heardAction = null;
         heardBreath = null;
-        unseenSeconds = 0f;
         lastRetreatPosition = agent.nextPosition;
         nextRetreatSafetyCheck = 0f;
         // Обычно даём короткую передышку, изредка — более длинную.
@@ -836,27 +802,5 @@ public sealed class LevelMonsterBehaviour : MonoBehaviour, IPlayerCatchSource
 
         if (CurrentState == State.Retreating)
             RetreatStarted?.Invoke();
-    }
-
-    private void UpdateUnseenTimer()
-    {
-        if (
-            player == null
-            || CurrentState != State.KeepingDistance
-            || Time.time < suddenMoveBlockedUntil
-        )
-        {
-            unseenSeconds = 0f;
-            return;
-        }
-
-        bool playerVisible = navigation.CanObservePlayer(
-            player.position,
-            transform.forward,
-            30f,
-            120f
-        );
-
-        unseenSeconds = playerVisible ? 0f : unseenSeconds + Time.deltaTime;
     }
 }

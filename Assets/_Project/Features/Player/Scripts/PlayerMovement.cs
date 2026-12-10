@@ -9,7 +9,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private float walkSpeed = 2.2f;
 
     [SerializeField, Min(0f)]
-    private float sprintSpeed = 4f;
+    private float sprintSpeed = 5.2f;
 
     [SerializeField, Min(0.1f)]
     private float gravity = 20f;
@@ -25,6 +25,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private PlayerBreathHold breathHold;
     private bool sprintAllowed = true;
     private float verticalSpeed;
+    private float? viewYaw;
 
     /// <summary>Переносит контроллер к соответствующей плите без накопленного падения.</summary>
     public void Teleport(Vector3 position, Quaternion rotation)
@@ -36,6 +37,8 @@ public sealed class PlayerMovement : MonoBehaviour
         verticalSpeed = 0f;
         HorizontalVelocity = Vector3.zero;
         IsSprinting = false;
+        SprintRequested = false;
+        BreathHoldRequested = false;
     }
 
     /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
@@ -49,8 +52,21 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Показывает, была ли скорость бега применена хотя бы к части текущего шага.</summary>
     public bool IsSprinting { get; private set; }
 
+    /// <summary>Игрок просит перейти на бег в текущем шаге движения.</summary>
+    internal bool SprintRequested { get; private set; }
+
+    /// <summary>Игрок удерживает действие задержки дыхания в текущем кадре.</summary>
+    internal bool BreathHoldRequested { get; private set; }
+
     /// <summary>Фактическая скорость на плоскости с учётом столкновений.</summary>
     public Vector3 HorizontalVelocity { get; private set; }
+
+    /// <summary>Направление взгляда на плоскости для движения и выбора цели взаимодействия.</summary>
+    internal Quaternion ViewRotation =>
+        Quaternion.Euler(0f, viewYaw ?? transform.eulerAngles.y, 0f);
+
+    /// <summary>Принимает текущий угол камеры до шага движения.</summary>
+    internal void SetViewYaw(float yaw) => viewYaw = yaw;
 
     /// <summary>Принимает разрешение на бег до шага движения.</summary>
     public void SetSprintAllowed(bool allowed)
@@ -75,13 +91,16 @@ public sealed class PlayerMovement : MonoBehaviour
         float deltaTime = Time.deltaTime;
         IsSprinting = false;
         HorizontalVelocity = Vector3.zero;
+        SprintRequested = false;
+        BreathHoldRequested = false;
 
         if (deltaTime <= 0f)
             return;
 
         // Пока ввод подавлен после перехода, сохраняем уже начатое удержание.
+        BreathHoldRequested = inputReader.HoldBreathHeld;
         bool breathHeld =
-            inputReader.HoldBreathHeld
+            BreathHoldRequested
             || (inputReader.IsSuppressingTransitionInput && breathHold.IsHoldingBreath);
         float heldTime = breathHold.Advance(
             deltaTime,
@@ -103,9 +122,10 @@ public sealed class PlayerMovement : MonoBehaviour
         if (movementTime > 0f)
         {
             bool hasDirection = input != Vector2.zero;
+            SprintRequested = hasDirection && sprintAllowed && inputReader.SprintHeld;
             float sprintTime = stamina.Advance(
                 movementTime,
-                hasDirection && sprintAllowed && inputReader.SprintHeld,
+                SprintRequested,
                 heldTime == 0f && inputReader.SprintPressed
             );
             IsSprinting = sprintTime > 0f;
@@ -113,9 +133,11 @@ public sealed class PlayerMovement : MonoBehaviour
 
             if (hasDirection)
             {
-                Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-                Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
+                Quaternion rotation = ViewRotation;
+                Vector3 direction = rotation * new Vector3(input.x, 0f, input.y);
                 float distance = sprintSpeed * sprintTime + walkSpeed * (movementTime - sprintTime);
+                if (distance > 0f)
+                    transform.rotation = rotation;
                 horizontalMotion = direction * distance;
             }
         }
@@ -139,6 +161,8 @@ public sealed class PlayerMovement : MonoBehaviour
     private void OnDisable()
     {
         IsSprinting = false;
+        SprintRequested = false;
+        BreathHoldRequested = false;
         HorizontalVelocity = Vector3.zero;
         verticalSpeed = 0f;
     }

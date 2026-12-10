@@ -123,6 +123,10 @@ public sealed class AnomalyTransition : MonoBehaviour
         );
         DormitoryStoryCheckpoint.LocalRotation =
             Quaternion.Inverse(anchor.rotation) * player.transform.rotation;
+        DormitoryStoryCheckpoint.LocalCameraYaw = Mathf.DeltaAngle(
+            anchor.eulerAngles.y,
+            camera.Yaw
+        );
         DormitoryStoryCheckpoint.Pitch = camera.Pitch;
         PlayerStamina stamina = player.GetComponent<PlayerStamina>();
         PlayerBreathHold breath = player.GetComponent<PlayerBreathHold>();
