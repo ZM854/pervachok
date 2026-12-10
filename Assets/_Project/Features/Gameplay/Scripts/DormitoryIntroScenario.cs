@@ -57,7 +57,7 @@ public sealed class DormitoryIntroScenario : MonoBehaviour
         movement = player.GetComponent<PlayerMovement>();
         breathHold = player.GetComponent<PlayerBreathHold>();
         notebook.ShowNotebook();
-        notebook.Say("Может, в холодильнике осталось что-нибудь готовое?");
+        notebook.Say("Что-то кушать хочется... Может, в холодильнике осталось что-нибудь готовое?");
     }
 
     /// <summary>Запускает урок один раз при открытии холодильника во вступлении.</summary>
@@ -89,7 +89,7 @@ public sealed class DormitoryIntroScenario : MonoBehaviour
             movement.SetMovementAllowed(true);
             interaction.InteractionEnabled = true;
             notebook.ShowCookingTasks();
-            notebook.Say("Придётся приготовить что-нибудь самому.");
+            notebook.Say("Придётся готовить самому.");
             return;
         }
 

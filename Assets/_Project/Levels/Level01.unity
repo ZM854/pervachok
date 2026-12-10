@@ -36403,6 +36403,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterAnimationDriver
   movementThreshold: 0.05
+  environment: {fileID: 1424432692}
 --- !u!1001 &1857189702
 PrefabInstance:
   m_ObjectHideFlags: 0
