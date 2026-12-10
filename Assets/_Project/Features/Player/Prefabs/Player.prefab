@@ -88,7 +88,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   walkSpeed: 2.2
-  sprintSpeed: 4
+  sprintSpeed: 5.2
 --- !u!114 &7710928013668900150
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -9,7 +9,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private float walkSpeed = 2.2f;
 
     [SerializeField, Min(0f)]
-    private float sprintSpeed = 4f;
+    private float sprintSpeed = 5.2f;
 
     [SerializeField, Min(0.1f)]
     private float gravity = 20f;

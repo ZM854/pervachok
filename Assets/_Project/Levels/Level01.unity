@@ -35621,6 +35621,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelMonsterBehaviour
   player: {fileID: 1035930328}
+  playerCamera: {fileID: 1657246946}
   environment: {fileID: 1424432692}
   patrolDistance: {x: 24, y: 30}
   patrolSpeed: {x: 2.2, y: 3.2}
@@ -35637,25 +35638,21 @@ MonoBehaviour:
   lastHeardAreaSpeed: 4.8
   retreatSpeed: 8.5
   chaseSpeed: 11
-  shortRetreatDistance: 36
-  shortRetreatDuration: 6
-  longRetreatDistance: 60
-  longRetreatDuration: 9
+  shortRetreatDistance: 50
+  shortRetreatDuration: 8
+  longRetreatDistance: 80
+  longRetreatDuration: 12
   longRetreatChance: 0.2
   retreatLegCount: 8
   distractionSpeed: 6.5
-  postDistractionGrace: 5
   runPastSpeed: 11
   runPastDistance: 6
   runPastChance: 0.5
   hiddenPlayerWait: 2
   runPastTimeout: 5
-  nearbyRoomReturnDelay: 6
-  nearbyRoomMinimumDistance: 8
-  nearbyRoomRadius: 30
+  relocationInterval: {x: 20, y: 30}
   inspectionDistance: 2.5
-  postRetreatQuietGrace: 2.5
-  nearbyRoomRunSpeed: 8.5
+  postRetreatQuietGrace: 4
 --- !u!114 &1857155242
 MonoBehaviour:
   m_ObjectHideFlags: 0

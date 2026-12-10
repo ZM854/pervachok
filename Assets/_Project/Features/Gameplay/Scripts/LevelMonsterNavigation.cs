@@ -8,6 +8,9 @@ internal sealed class LevelMonsterNavigation
     private const int AreaQueriesPerFrame = 4;
     private const float MinimumPatrolLeg = 2f;
     private const float RetreatBacktrackPenalty = 12f;
+    private const float RelocationMinimumRangeFraction = 0.85f;
+    private const float RelocationMinimumDirectDistance = 8f;
+    private const float RelocationForwardWeight = 3f;
 
     private readonly NavMeshAgent agent;
     private readonly LevelNavigationQueries geometry;
@@ -16,18 +19,22 @@ internal sealed class LevelMonsterNavigation
     private readonly List<Vector3> anchors = new();
     private readonly float[] distancesFromArea;
     private readonly NavMeshPath path = new();
+    private readonly Renderer[] renderers;
+    private readonly Plane[] relocationFrustum = new Plane[6];
 
     private int playerArea = -1;
     private int preparedCount;
     private int previousPatrolAnchor = -1;
     private int checkedArea;
     private Vector3 retreatHeading;
+    private Vector3 retreatLegStart;
 
     internal LevelMonsterNavigation(NavMeshAgent agent, Transform environment)
     {
         this.agent = agent;
         geometry = new LevelNavigationQueries(environment);
         rooms = environment.GetComponentsInChildren<MonsterRoomArea>();
+        renderers = agent.GetComponentsInChildren<Renderer>(true);
         filter = new NavMeshQueryFilter
         {
             agentTypeID = agent.agentTypeID,
@@ -163,6 +170,7 @@ internal sealed class LevelMonsterNavigation
     internal bool TryChooseRetreatTarget(float budget, Vector3 playerPosition, out float length)
     {
         Vector3 start = agent.nextPosition;
+        retreatLegStart = start;
         float currentDistance = HorizontalDistance(playerPosition, start);
         float bestScore = float.PositiveInfinity;
         int bestAnchor = -1;
@@ -225,9 +233,13 @@ internal sealed class LevelMonsterNavigation
 
     private bool RetreatPathMovesAway(Vector3[] corners, Vector3 playerPosition)
     {
-        // Дальняя конечная точка недостаточна: путь к ней может сначала пройти рядом с котёнком.
-        // Проверяем ближайшую к игроку точку каждого отрезка, включая первый шаг агента.
+        // Поворот может временно сократить дистанцию, но маршрут не должен вести
+        // ближе к котёнку, чем начало отрезка отхода или текущее положение монстра.
         const float tolerance = 0.1f;
+        float minimumDistance = Mathf.Min(
+            HorizontalDistance(retreatLegStart, playerPosition),
+            HorizontalDistance(agent.nextPosition, playerPosition)
+        );
         Vector3 start = agent.nextPosition;
         start.y = 0f;
         playerPosition.y = 0f;
@@ -242,10 +254,7 @@ internal sealed class LevelMonsterNavigation
                     Vector3.Dot(playerPosition - start, segment) / segment.sqrMagnitude
                 );
                 Vector3 closest = start + segment * fraction;
-                if (
-                    Vector3.Distance(closest, playerPosition) + tolerance
-                    < Vector3.Distance(start, playerPosition)
-                )
+                if (Vector3.Distance(closest, playerPosition) + tolerance < minimumDistance)
                     return false;
             }
             start = end;
@@ -382,30 +391,6 @@ internal sealed class LevelMonsterNavigation
     private bool TrySetPath(Vector3 destination) =>
         CalculatePath(destination) && agent.SetPath(path);
 
-    internal bool CanObservePlayer(
-        Vector3 playerPosition,
-        Vector3 forward,
-        float range,
-        float fieldOfView
-    )
-    {
-        Vector3 offset = playerPosition - agent.nextPosition;
-        offset.y = 0f;
-
-        if (offset.sqrMagnitude > range * range)
-            return false;
-
-        if (offset.sqrMagnitude > 0.001f && Vector3.Angle(forward, offset) > fieldOfView * 0.5f)
-        {
-            return false;
-        }
-
-        return geometry.IsClear(
-            agent.nextPosition + Vector3.up * 0.9f,
-            playerPosition + Vector3.up * 0.9f
-        );
-    }
-
     internal bool TryRunPast(Vector3 lastHeardPosition, float distance)
     {
         Vector3 direction = lastHeardPosition - agent.nextPosition;
@@ -437,112 +422,124 @@ internal sealed class LevelMonsterNavigation
         checkedArea = area;
         retreatHeading = agent.nextPosition - position;
         retreatHeading.y = 0f;
-        retreatHeading = retreatHeading.sqrMagnitude > 0.001f
-            ? retreatHeading.normalized
-            : -agent.transform.forward;
+        retreatHeading =
+            retreatHeading.sqrMagnitude > 0.001f
+                ? retreatHeading.normalized
+                : -agent.transform.forward;
         return true;
     }
 
-    internal bool TryRunToNearbyRoom(
+    internal bool TryRelocate(
         Vector3 playerPosition,
-        float minimumDistance,
-        float maximumDistance,
-        out Vector3 destination,
-        out float routeLength
+        Vector3 playerVelocity,
+        Camera camera,
+        NavMeshMonsterHearing hearing
     )
     {
-        destination = default;
-        routeLength = 0f;
-
-        if (!geometry.TryProject(playerPosition, filter, out Vector3 playerOnMesh))
-        {
+        float maximumDistance = hearing.SprintingRange;
+        if (!(maximumDistance > 0f) || float.IsInfinity(maximumDistance))
             return false;
-        }
 
-        var candidatePath = new NavMeshPath();
+        GeometryUtility.CalculateFrustumPlanes(camera, relocationFrustum);
+        Bounds body = GetBodyBounds();
+        if (GeometryUtility.TestPlanesAABB(relocationFrustum, body))
+            return false;
 
-        float bestLength = float.PositiveInfinity;
-        Vector3 bestPosition = default;
-        bool found = false;
+        Vector3 origin = agent.nextPosition;
+        float currentDistance = hearing.MeasureAcousticDistance(origin, playerPosition, out _);
+        if (!(currentDistance > maximumDistance) || float.IsInfinity(currentDistance))
+            return false;
 
+        float minimumDistance = maximumDistance * RelocationMinimumRangeFraction;
+        playerVelocity.y = 0f;
+        Vector3 playerHeading = playerVelocity.normalized;
+        float totalWeight = 0f;
+        Vector3 destination = default;
         foreach (MonsterRoomArea room in rooms)
         {
             if (room == null || !room.isActiveAndEnabled || room.Contains(playerPosition))
-            {
                 continue;
-            }
 
             foreach (Transform spawn in room.SpawnPoints)
             {
-                if (spawn == null)
-                    continue;
-
                 if (
-                    !geometry.TryProject(spawn.position, filter, out Vector3 point)
+                    spawn == null
+                    || !spawn.gameObject.activeInHierarchy
+                    || !geometry.TryProject(spawn.position, filter, out Vector3 point)
                     || !room.Contains(point)
+                    || !CanRelocateTo(point, playerPosition, origin, maximumDistance, body)
                 )
-                {
-                    continue;
-                }
-
-                float distance = Vector3.Distance(playerPosition, point);
-
-                if (
-                    distance < minimumDistance
-                    || distance > maximumDistance
-                    || Vector3.Distance(agent.nextPosition, point) < 2f
-                )
-                {
-                    continue;
-                }
-
-                // Проверяем объём тела: точка NavMesh сама по себе
-                // не гарантирует отсутствие мебели.
-                float radius = agent.radius;
-                Vector3 bottom = point + Vector3.up * (radius + 0.05f);
-
-                Vector3 top = point + Vector3.up * Mathf.Max(radius + 0.05f, agent.height - radius);
-
-                if (
-                    Physics.CheckCapsule(
-                        bottom,
-                        top,
-                        radius,
-                        Physics.DefaultRaycastLayers,
-                        QueryTriggerInteraction.Ignore
-                    )
-                )
-                {
-                    continue;
-                }
-
-                if (
-                    !NavMesh.CalculatePath(playerOnMesh, point, filter, candidatePath)
-                    || candidatePath.status != NavMeshPathStatus.PathComplete
-                )
-                {
-                    continue;
-                }
-
-                float length = MeasurePath(candidatePath.corners);
-                if (length >= bestLength)
                     continue;
 
-                // Комната должна быть доступна и игроку, и монстру.
-                if (!CalculatePath(point))
+                float distance = hearing.MeasureAcousticDistance(
+                    point,
+                    playerPosition,
+                    out Vector3 departure
+                );
+                if (distance < minimumDistance || distance > maximumDistance)
                     continue;
-                bestLength = length;
-                bestPosition = point;
-                found = true;
+
+                // Первый отрезок маршрута от игрока учитывает развилки и стены.
+                departure.y = 0f;
+                float weight =
+                    Vector3.Dot(playerHeading, departure.normalized) > 0.5f
+                        ? RelocationForwardWeight
+                        : 1f;
+                totalWeight += weight;
+                if (Random.value * totalWeight <= weight)
+                    destination = point;
             }
         }
 
-        if (!found || !TrySetPath(bestPosition))
+        if (totalWeight <= 0f || !agent.Warp(destination))
             return false;
 
-        destination = bestPosition;
-        routeLength = MeasurePath(path.corners);
+        hearing.InvalidatePathCache();
         return true;
+    }
+
+    private Bounds GetBodyBounds()
+    {
+        var bounds = new Bounds(
+            agent.nextPosition + Vector3.up * (agent.height * 0.5f),
+            new Vector3(agent.radius * 2f, agent.height, agent.radius * 2f)
+        );
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy)
+                bounds.Encapsulate(renderer.bounds);
+        }
+
+        return bounds;
+    }
+
+    private bool CanRelocateTo(
+        Vector3 point,
+        Vector3 playerPosition,
+        Vector3 origin,
+        float maximumDistance,
+        Bounds body
+    )
+    {
+        float directDistance = Vector3.Distance(playerPosition, point);
+        if (directDistance < RelocationMinimumDirectDistance || directDistance > maximumDistance)
+            return false;
+
+        body.center += point - origin;
+        if (GeometryUtility.TestPlanesAABB(relocationFrustum, body))
+            return false;
+
+        // Проверяем объём агента у пола, где одной проекции на NavMesh недостаточно.
+        float radius = agent.radius;
+        Vector3 bottom = point + Vector3.up * (radius + 0.05f);
+        Vector3 top = point + Vector3.up * Mathf.Max(radius + 0.05f, agent.height - radius);
+        return !Physics.CheckCapsule(
+            bottom,
+            top,
+            radius,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     /// <summary>Выбирает точку перед источником, не давая монстру заходить внутрь капсулы игрока.</summary>
