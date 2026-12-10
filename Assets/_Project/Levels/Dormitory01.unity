@@ -2843,6 +2843,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -8099736594623309717, guid: 2bdcb97bba847364597be0c630dac82a, type: 3}
+--- !u!1 &702877304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 702877305}
+  m_Layer: 0
+  m_Name: Refrigerator Interaction Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &702877305
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702877304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2198703, z: 0.5795334}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 972784625}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!64 &704816856
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -4158,6 +4189,128 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 162644461097060955, guid: 6681587e8404da84f8cbb950ae815dff, type: 3}
   m_PrefabInstance: {fileID: 972419948}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &972784624
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1270950714}
+    m_Modifications:
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.014103755
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.5360403
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5201121720137159062, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      propertyPath: m_Name
+      value: Kitchen Refrigerator
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 702877305}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5201121720137159062, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 972784628}
+    - targetCorrespondingSourceObject: {fileID: 5201121720137159062, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 972784627}
+  m_SourcePrefab: {fileID: 100100000, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+--- !u!4 &972784625 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2865462385664339105, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+  m_PrefabInstance: {fileID: 972784624}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &972784626 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5201121720137159062, guid: 49f1b86a550f989499dd9ba172977cfe, type: 3}
+  m_PrefabInstance: {fileID: 972784624}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &972784627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972784626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac60f3f968854e9d8ac1ef937d9976e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RefrigeratorInteraction
+  interactionPoint: {fileID: 702877305}
+--- !u!65 &972784628
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972784626}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.8674386, z: 1.009483}
+  m_Center: {x: 0, y: 0.9285896, z: -0.00020807981}
 --- !u!1001 &989135099
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5653,6 +5806,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3546277349162016816, guid: 3d339edaf60b47e5b94c1cd1511c6f83, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1744901738}
+    - targetCorrespondingSourceObject: {fileID: 3546277349162016816, guid: 3d339edaf60b47e5b94c1cd1511c6f83, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 972784625}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 9079418446403446705, guid: 3d339edaf60b47e5b94c1cd1511c6f83, type: 3}
       insertIndex: -1

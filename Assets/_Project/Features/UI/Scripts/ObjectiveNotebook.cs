@@ -24,6 +24,8 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     private bool visible = true;
     private bool anomaly;
     private bool returning;
+    private bool showCookingTasks;
+    private string tutorialPrompt;
     public TMP_FontAsset Font => font;
     public bool Visible => visible;
 
@@ -40,6 +42,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         inventory = items;
         anomaly = anomalous;
         returning = returned;
+        showCookingTasks = anomalous || returned;
         visible = anomalous ? DormitoryStoryCheckpoint.NotebookVisible : true;
         storyCanvas = CreateCanvas("Story UI", transform, 100);
         notebook = Panel(
@@ -125,6 +128,23 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         notebook.SetActive(visible);
     }
 
+    /// <summary>Показывает подсказку урока и соответствующую цель в блокноте.</summary>
+    public void SetTutorialPrompt(string instruction)
+    {
+        bool goalChanged = (tutorialPrompt == null) != (instruction == null);
+        tutorialPrompt = instruction;
+        if (goalChanged && storyCanvas != null)
+            Refresh();
+    }
+
+    /// <summary>Открывает задачи готовки с учётом уже найденных предметов.</summary>
+    public void ShowCookingTasks()
+    {
+        showCookingTasks = true;
+        tutorialPrompt = null;
+        Refresh();
+    }
+
     /// <summary>Скрывает весь сюжетный интерфейс на время крупного плана.</summary>
     public void SetPresentationVisible(bool visible)
     {
@@ -145,11 +165,22 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         notebook.SetActive(
             available && visible && input.IsGameplayInputEnabled && Time.timeScale > 0f
         );
-        prompt.text = input.IsGameplayInputEnabled ? interaction.Prompt : "";
+        prompt.text = input.IsGameplayInputEnabled ? tutorialPrompt ?? interaction.Prompt : "";
     }
 
     private void Refresh()
     {
+        for (int i = 0; i < rows.Length; i++)
+            rows[i].gameObject.SetActive(showCookingTasks || i == 0);
+
+        if (!showCookingTasks)
+        {
+            rows[0].text =
+                tutorialPrompt == null ? "1. Проверить холодильник" : "1. Задержать дыхание";
+            rows[0].fontStyle = FontStyles.Bold;
+            return;
+        }
+
         string[] labels =
         {
             "Найти кастрюлю",
