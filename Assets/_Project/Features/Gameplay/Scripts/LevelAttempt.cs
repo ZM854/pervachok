@@ -16,6 +16,7 @@ public sealed class LevelAttempt : MonoBehaviour
         Lost,
         Won,
         Loading,
+        Caught,
     }
 
     // Порядок значений задаёт приоритет запросов одного кадра.
@@ -36,6 +37,9 @@ public sealed class LevelAttempt : MonoBehaviour
 
     [SerializeField]
     private PlayerInputReader playerInput;
+
+    [SerializeField]
+    private MonsterScareSequence monsterScare;
 
     private InputAction cancelAction;
     private bool gameplaySuspended;
@@ -143,7 +147,11 @@ public sealed class LevelAttempt : MonoBehaviour
 
         pendingRequest = FrameRequest.None;
         pendingStoryTransition = null;
+        if (monsterScare != null)
+            monsterScare.Clear();
         SetGameplaySuspended(false);
+        if (State == AttemptState.Caught)
+            Cursor.visible = true;
     }
 
     private void HandleCancel(InputAction.CallbackContext context)
@@ -182,6 +190,16 @@ public sealed class LevelAttempt : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (State == AttemptState.Caught)
+        {
+            if (monsterScare != null && monsterScare.IsPlaying)
+                return;
+            if (monsterScare != null)
+                monsterScare.HoldFinalFrame();
+            SetState(AttemptState.Lost);
+            return;
+        }
+
         if (pendingRequest == FrameRequest.None)
             return;
 
@@ -198,7 +216,9 @@ public sealed class LevelAttempt : MonoBehaviour
 
         AttemptState nextState = request switch
         {
-            FrameRequest.PlayerCaught => AttemptState.Lost,
+            FrameRequest.PlayerCaught => monsterScare != null && monsterScare.TryBegin()
+                ? AttemptState.Caught
+                : AttemptState.Lost,
             FrameRequest.ExitReached => AttemptState.Won,
             _ => AttemptState.Paused,
         };
@@ -209,6 +229,8 @@ public sealed class LevelAttempt : MonoBehaviour
     {
         State = state;
         SetGameplaySuspended(state != AttemptState.Playing);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = state != AttemptState.Caught;
         StateChanged?.Invoke(state);
     }
 
@@ -235,8 +257,5 @@ public sealed class LevelAttempt : MonoBehaviour
             if (playerInput != null)
                 playerInput.SetGameplayInputEnabled(true);
         }
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
     }
 }
