@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 5c1777138c524ab681ff6424b39eacfd
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 0.7
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 1
+  normalize: 0
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: "Excerpt edited from Scary High-pitched Ghost by Fupi (CC0), https://opengameart.org/content/scary-high-pitched-ghost"
+  assetBundleName:
+  assetBundleVariant:

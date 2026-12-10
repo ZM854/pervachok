@@ -26,6 +26,9 @@ public sealed class MonsterScareSequence : MonoBehaviour
     [SerializeField]
     private MonsterAnimationDriver monsterAnimation;
 
+    [SerializeField]
+    private AudioSource scream;
+
     [SerializeField, Tooltip("Полный путь состояния Animator, например Base Layer.Grab.")]
     private string animationState;
 
@@ -47,9 +50,27 @@ public sealed class MonsterScareSequence : MonoBehaviour
     private bool agentWasStopped;
     private bool agentSuspended;
     private bool presenting;
+    private bool screamPending;
+    private float screamAt;
     private float finishAt;
 
     public bool IsPlaying => presenting && isActiveAndEnabled && Time.unscaledTime < finishAt;
+
+    private void Awake()
+    {
+        if (scream != null)
+            scream.ignoreListenerPause = true;
+    }
+
+    private void Update()
+    {
+        if (!screamPending || Time.unscaledTime < screamAt)
+            return;
+
+        screamPending = false;
+        if (IsPlaying && scream != null)
+            scream.Play();
+    }
 
     /// <summary>Фиксирует позы в момент поимки и передаёт ракурс игровой камере.</summary>
     public bool TryBegin()
@@ -68,7 +89,10 @@ public sealed class MonsterScareSequence : MonoBehaviour
             return false;
 
         presenting = true;
-        finishAt = Time.unscaledTime + turnDuration + closeUpDuration;
+        // Синхронизируем крик с крупным планом, пока игровое время и звук мира заморожены.
+        screamAt = Time.unscaledTime + turnDuration;
+        finishAt = screamAt + closeUpDuration;
+        screamPending = scream != null && scream.clip != null;
         previousMonsterRotation = monsterVisual.localRotation;
         FacePlayer();
         if (monsterAgent != null && monsterAgent.isActiveAndEnabled && monsterAgent.isOnNavMesh)
@@ -104,6 +128,7 @@ public sealed class MonsterScareSequence : MonoBehaviour
     {
         if (!presenting)
             return;
+        StopScream();
         if (monsterAnimation != null)
             monsterAnimation.HoldScarePose();
         if (playerCamera != null)
@@ -130,6 +155,7 @@ public sealed class MonsterScareSequence : MonoBehaviour
         if (!presenting)
             return;
         presenting = false;
+        StopScream();
         if (playerCamera != null)
             playerCamera.ClearCaptureShot();
         if (monsterAnimation != null)
@@ -150,6 +176,13 @@ public sealed class MonsterScareSequence : MonoBehaviour
             if (playerRenderers[i] != null)
                 playerRenderers[i].forceRenderingOff = previousPlayerVisibility[i];
         }
+    }
+
+    private void StopScream()
+    {
+        screamPending = false;
+        if (scream != null)
+            scream.Stop();
     }
 
     private void OnDisable() => Clear();
