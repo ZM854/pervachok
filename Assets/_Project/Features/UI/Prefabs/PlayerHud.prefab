@@ -250,10 +250,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHud
   player: {fileID: 0}
-  staminaRow: {fileID: 5805025515088712838}
+  staminaTrack: {fileID: 5507677821255008194}
   staminaFill: {fileID: 2109542088175106344}
-  breathRow: {fileID: 6582231280843740626}
+  staminaIcon: {fileID: 1827435958837965167}
+  breathTrack: {fileID: 6856131278621659339}
   breathFill: {fileID: 4688685362672644124}
+  breathIcon: {fileID: 8607301618221103156}
   normalColor: {r: 0.84, g: 0.86, b: 0.89, a: 1}
   lowColor: {r: 0.9, g: 0.27, b: 0.3, a: 1}
   recoveryColor: {r: 0.55, g: 0.59, b: 0.65, a: 1}
@@ -292,9 +294,9 @@ RectTransform:
   - {fileID: 8469910259075105597}
   m_Father: {fileID: 9000330883551747510}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 56, y: 42}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 56, y: -42}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &3134623745269239650
@@ -369,9 +371,9 @@ RectTransform:
   - {fileID: 2706708563214792522}
   m_Father: {fileID: 9000330883551747510}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 56, y: 68}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 56, y: -68}
   m_SizeDelta: {x: 240, y: 12}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &5130951686429280558

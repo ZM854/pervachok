@@ -37,6 +37,8 @@ public sealed class PlayerMovement : MonoBehaviour
         verticalSpeed = 0f;
         HorizontalVelocity = Vector3.zero;
         IsSprinting = false;
+        SprintRequested = false;
+        BreathHoldRequested = false;
     }
 
     /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
@@ -49,6 +51,12 @@ public sealed class PlayerMovement : MonoBehaviour
 
     /// <summary>Показывает, была ли скорость бега применена хотя бы к части текущего шага.</summary>
     public bool IsSprinting { get; private set; }
+
+    /// <summary>Игрок просит перейти на бег в текущем шаге движения.</summary>
+    internal bool SprintRequested { get; private set; }
+
+    /// <summary>Игрок удерживает действие задержки дыхания в текущем кадре.</summary>
+    internal bool BreathHoldRequested { get; private set; }
 
     /// <summary>Фактическая скорость на плоскости с учётом столкновений.</summary>
     public Vector3 HorizontalVelocity { get; private set; }
@@ -83,13 +91,16 @@ public sealed class PlayerMovement : MonoBehaviour
         float deltaTime = Time.deltaTime;
         IsSprinting = false;
         HorizontalVelocity = Vector3.zero;
+        SprintRequested = false;
+        BreathHoldRequested = false;
 
         if (deltaTime <= 0f)
             return;
 
         // Пока ввод подавлен после перехода, сохраняем уже начатое удержание.
+        BreathHoldRequested = inputReader.HoldBreathHeld;
         bool breathHeld =
-            inputReader.HoldBreathHeld
+            BreathHoldRequested
             || (inputReader.IsSuppressingTransitionInput && breathHold.IsHoldingBreath);
         float heldTime = breathHold.Advance(
             deltaTime,
@@ -111,9 +122,10 @@ public sealed class PlayerMovement : MonoBehaviour
         if (movementTime > 0f)
         {
             bool hasDirection = input != Vector2.zero;
+            SprintRequested = hasDirection && sprintAllowed && inputReader.SprintHeld;
             float sprintTime = stamina.Advance(
                 movementTime,
-                hasDirection && sprintAllowed && inputReader.SprintHeld,
+                SprintRequested,
                 heldTime == 0f && inputReader.SprintPressed
             );
             IsSprinting = sprintTime > 0f;
@@ -149,6 +161,8 @@ public sealed class PlayerMovement : MonoBehaviour
     private void OnDisable()
     {
         IsSprinting = false;
+        SprintRequested = false;
+        BreathHoldRequested = false;
         HorizontalVelocity = Vector3.zero;
         verticalSpeed = 0f;
     }

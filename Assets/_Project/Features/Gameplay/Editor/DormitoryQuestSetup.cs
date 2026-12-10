@@ -242,6 +242,13 @@ public static class DormitoryQuestSetup
         Set(station, "cookedSausage", cooked);
         Set(station, "effectPoint", Point(meal, "SteamPoint", new Vector3(0, 0.25f, 0)));
         Set(station, "cloudMaterial", cloudMaterial);
+        Set(
+            station,
+            "boilingLoop",
+            AssetDatabase.LoadAssetAtPath<AudioClip>(
+                "Assets/_Project/Audio/Clips/Sausage Boiling.ogg"
+            )
+        );
         meal.gameObject.SetActive(false);
         Save(root, "QuestStove");
     }

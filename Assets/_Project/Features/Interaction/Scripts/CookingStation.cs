@@ -36,6 +36,9 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
     [SerializeField]
     private Material cloudMaterial;
 
+    [SerializeField]
+    private AudioClip boilingLoop;
+
     [SerializeField, Min(1f)]
     private float cookingDuration = 8f;
     private CookingEffects effects;
@@ -83,7 +86,7 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
         filledPot.SetActive(water);
         rawSausage.SetActive(true);
         cookedSausage.SetActive(false);
-        effects.BeginCooking(effectPoint, water, cloudMaterial);
+        effects.BeginCooking(effectPoint, water, cloudMaterial, boilingLoop);
         player.Scenario.PreloadAnomaly();
         player.Scenario.Say(water ? "Нужно немного подождать…" : "Кажется, чего-то не хватает…");
         StartCoroutine(Cook(player));
@@ -93,6 +96,7 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
     {
         yield return new WaitForSeconds(cookingDuration);
         State = CookingState.Ready;
+        effects.StopCookingSound();
         rawSausage.SetActive(false);
         cookedSausage.SetActive(true);
         player.Inventory.FinishCooking();
