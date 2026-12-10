@@ -8,6 +8,7 @@ public static class DormitoryStoryCheckpoint
     public static bool NotebookVisible { get; set; } = true;
     public static Vector3 LocalPosition { get; set; }
     public static Quaternion LocalRotation { get; set; }
+    public static float LocalCameraYaw { get; set; }
     public static float Pitch { get; set; }
     public static float Stamina { get; set; }
     public static bool RequiresSprintPress { get; set; }

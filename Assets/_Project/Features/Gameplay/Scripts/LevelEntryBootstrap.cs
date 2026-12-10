@@ -56,7 +56,10 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
                     kitchenAnchor.TransformPoint(DormitoryStoryCheckpoint.LocalPosition),
                     kitchenAnchor.rotation * DormitoryStoryCheckpoint.LocalRotation
                 );
-            playerCamera.RestorePitch(DormitoryStoryCheckpoint.Pitch);
+            playerCamera.SetViewAngles(
+                kitchenAnchor.eulerAngles.y + DormitoryStoryCheckpoint.LocalCameraYaw,
+                DormitoryStoryCheckpoint.Pitch
+            );
             player
                 .GetComponent<PlayerStamina>()
                 .Restore(

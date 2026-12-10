@@ -25,6 +25,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private PlayerBreathHold breathHold;
     private bool sprintAllowed = true;
     private float verticalSpeed;
+    private float? viewYaw;
 
     /// <summary>Переносит контроллер к соответствующей плите без накопленного падения.</summary>
     public void Teleport(Vector3 position, Quaternion rotation)
@@ -51,6 +52,13 @@ public sealed class PlayerMovement : MonoBehaviour
 
     /// <summary>Фактическая скорость на плоскости с учётом столкновений.</summary>
     public Vector3 HorizontalVelocity { get; private set; }
+
+    /// <summary>Направление взгляда на плоскости для движения и выбора цели взаимодействия.</summary>
+    internal Quaternion ViewRotation =>
+        Quaternion.Euler(0f, viewYaw ?? transform.eulerAngles.y, 0f);
+
+    /// <summary>Принимает текущий угол камеры до шага движения.</summary>
+    internal void SetViewYaw(float yaw) => viewYaw = yaw;
 
     /// <summary>Принимает разрешение на бег до шага движения.</summary>
     public void SetSprintAllowed(bool allowed)
@@ -113,9 +121,11 @@ public sealed class PlayerMovement : MonoBehaviour
 
             if (hasDirection)
             {
-                Quaternion yaw = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-                Vector3 direction = yaw * new Vector3(input.x, 0f, input.y);
+                Quaternion rotation = ViewRotation;
+                Vector3 direction = rotation * new Vector3(input.x, 0f, input.y);
                 float distance = sprintSpeed * sprintTime + walkSpeed * (movementTime - sprintTime);
+                if (distance > 0f)
+                    transform.rotation = rotation;
                 horizontalMotion = direction * distance;
             }
         }

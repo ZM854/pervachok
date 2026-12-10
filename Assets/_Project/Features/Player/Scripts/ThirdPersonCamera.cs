@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Следует за игроком со спины и меняет вертикальный наклон по вводу мыши.</summary>
+/// <summary>Следует за игроком и вращается вокруг него по вводу мыши.</summary>
 [DefaultExecutionOrder(-10)]
 [RequireComponent(typeof(Camera))]
 public sealed class ThirdPersonCamera : MonoBehaviour
@@ -32,17 +32,34 @@ public sealed class ThirdPersonCamera : MonoBehaviour
     private const float WallClearance = 0.02f;
     private readonly RaycastHit[] obstructionHits = new RaycastHit[8];
     private Camera viewCamera;
+    private PlayerMovement movement;
+    private float yaw;
     private float pitch;
+
+    /// <summary>Горизонтальный угол камеры в мировых координатах.</summary>
+    public float Yaw => yaw;
 
     /// <summary>Наклон камеры, сохраняемый при переходе между этажами.</summary>
     public float Pitch => pitch;
 
-    public void RestorePitch(float value) => pitch = ClampPitch(value);
+    /// <summary>Задаёт ракурс камеры и направление управления игроком в одном кадре.</summary>
+    public void SetViewAngles(float yaw, float pitch)
+    {
+        this.yaw = Mathf.Repeat(yaw, 360f);
+        this.pitch = ClampPitch(pitch);
+        if (movement != null)
+            movement.SetViewYaw(this.yaw);
+    }
 
     private void Awake()
     {
         viewCamera = GetComponent<Camera>();
-        pitch = ClampPitch(initialPitch);
+        if (target != null)
+            target.TryGetComponent(out movement);
+        SetViewAngles(
+            target != null ? target.transform.eulerAngles.y : transform.eulerAngles.y,
+            initialPitch
+        );
     }
 
     private void Update()
@@ -51,8 +68,7 @@ public sealed class ThirdPersonCamera : MonoBehaviour
             return;
 
         Vector2 look = target.Look;
-        target.transform.Rotate(0f, look.x * mouseSensitivity, 0f, Space.World);
-        pitch = ClampPitch(pitch - look.y * verticalSensitivity);
+        SetViewAngles(yaw + look.x * mouseSensitivity, pitch - look.y * verticalSensitivity);
     }
 
     private void LateUpdate()
@@ -62,7 +78,7 @@ public sealed class ThirdPersonCamera : MonoBehaviour
 
         Transform player = target.transform;
         Vector3 focus = player.position + Vector3.up * focusHeight;
-        Vector3 offsetDirection = Quaternion.AngleAxis(pitch, player.right) * -player.forward;
+        Vector3 offsetDirection = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
         float cameraDistance = FindClearDistance(focus, offsetDirection, player);
         transform.SetPositionAndRotation(
             focus + offsetDirection * cameraDistance,
