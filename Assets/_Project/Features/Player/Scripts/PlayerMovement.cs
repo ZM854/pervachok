@@ -23,6 +23,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private PlayerStamina stamina;
     private PlayerBreathHold breathHold;
+    private bool movementAllowed = true;
     private bool sprintAllowed = true;
     private float verticalSpeed;
     private float? viewYaw;
@@ -44,6 +45,7 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Показывает, доступен ли бег при подходящем вводе.</summary>
     public bool CanSprint =>
         isActiveAndEnabled
+        && movementAllowed
         && sprintAllowed
         && stamina != null
         && stamina.CanSprint
@@ -68,6 +70,9 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Принимает текущий угол камеры до шага движения.</summary>
     internal void SetViewYaw(float yaw) => viewYaw = yaw;
 
+    /// <summary>Ограничивает перемещение, сохраняя ввод камеры и задержки дыхания.</summary>
+    public void SetMovementAllowed(bool allowed) => movementAllowed = allowed;
+
     /// <summary>Принимает разрешение на бег до шага движения.</summary>
     public void SetSprintAllowed(bool allowed)
     {
@@ -87,7 +92,9 @@ public sealed class PlayerMovement : MonoBehaviour
         if (Time.timeScale == 0f)
             return;
 
-        Vector2 input = Vector2.ClampMagnitude(inputReader.Move, 1f);
+        Vector2 input = movementAllowed
+            ? Vector2.ClampMagnitude(inputReader.Move, 1f)
+            : Vector2.zero;
         float deltaTime = Time.deltaTime;
         IsSprinting = false;
         HorizontalVelocity = Vector3.zero;

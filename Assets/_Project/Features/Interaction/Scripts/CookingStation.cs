@@ -60,6 +60,7 @@ public sealed class CookingStation : MonoBehaviour, IInteractable
             finishReturnedMeal != null
             || (
                 player.Scenario != null
+                && player.Scenario.CookingUnlocked
                 && !player.Scenario.AnomalyStarted
                 && (
                     State == CookingState.Ready
