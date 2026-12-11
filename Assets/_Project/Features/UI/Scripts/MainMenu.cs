@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,6 +9,8 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class MainMenu : MonoBehaviour
 {
+    private const float FadeDuration = 0.4f;
+
     [SerializeField]
     private string levelScenePath;
 
@@ -24,8 +27,7 @@ public sealed class MainMenu : MonoBehaviour
 
     private void OnEnable()
     {
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        ApplyCursorVisibility();
 
         startButton.onClick.AddListener(StartGame);
         quitButton.onClick.AddListener(QuitGame);
@@ -37,34 +39,71 @@ public sealed class MainMenu : MonoBehaviour
         quitButton.onClick.RemoveListener(QuitGame);
     }
 
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus)
+            ApplyCursorVisibility();
+    }
+
+    private void ApplyCursorVisibility()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = !isLoading;
+    }
+
     private void StartGame()
     {
         if (isLoading)
             return;
 
         isLoading = true;
+        ApplyCursorVisibility();
         DormitoryStoryCheckpoint.Clear();
         startButton.interactable = false;
         quitButton.interactable = false;
-        statusText.text = "Загрузка…";
+        StartCoroutine(StartWithIntro());
+    }
 
+    private IEnumerator StartWithIntro()
+    {
+        StoryScreenFade fade = StoryScreenFade.Create(null, 0f);
+        IntroVideoSequence intro = IntroVideoSequence.Create(statusText.font);
+        intro.Prepare();
+        yield return fade.FadeTo(1f, FadeDuration);
+        yield return intro.PlayToFirstFrame();
+        if (intro.HasPicture && !intro.IsFinished)
+        {
+            yield return fade.FadeTo(0f, FadeDuration);
+            yield return new WaitUntil(() => intro.IsFinished);
+            yield return fade.FadeTo(1f, FadeDuration);
+        }
+        Destroy(intro.gameObject);
+
+        string failure = "Unity did not start the scene load.";
+        AsyncOperation load = null;
         try
         {
-            if (SceneManager.LoadSceneAsync(levelScenePath, LoadSceneMode.Single) != null)
-                return;
+            load = SceneManager.LoadSceneAsync(levelScenePath, LoadSceneMode.Single);
         }
         catch (ArgumentException exception)
         {
-            RestoreMenuAfterLoadFailure(exception.Message);
-            return;
+            failure = exception.Message;
+        }
+        if (load != null)
+        {
+            fade.RevealAfterLoad(load, FadeDuration);
+            yield break;
         }
 
-        RestoreMenuAfterLoadFailure("Unity did not start the scene load.");
+        yield return fade.FadeTo(0f, FadeDuration);
+        Destroy(fade.gameObject);
+        RestoreMenuAfterLoadFailure(failure);
     }
 
     private void RestoreMenuAfterLoadFailure(string reason)
     {
         isLoading = false;
+        ApplyCursorVisibility();
         startButton.interactable = true;
         quitButton.interactable = true;
         startButton.Select();

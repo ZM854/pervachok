@@ -133,6 +133,7 @@ public sealed class LevelAttempt : MonoBehaviour
             cancelAction.performed += HandleCancel;
 
         SetGameplaySuspended(State != AttemptState.Playing);
+        ApplyCursorVisibility();
     }
 
     private void OnDisable()
@@ -150,8 +151,14 @@ public sealed class LevelAttempt : MonoBehaviour
         if (monsterScare != null)
             monsterScare.Clear();
         SetGameplaySuspended(false);
-        if (State == AttemptState.Caught)
+        if (gameObject.scene == SceneManager.GetActiveScene())
             Cursor.visible = true;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (hasFocus)
+            ApplyCursorVisibility();
     }
 
     private void HandleCancel(InputAction.CallbackContext context)
@@ -229,9 +236,14 @@ public sealed class LevelAttempt : MonoBehaviour
     {
         State = state;
         SetGameplaySuspended(state != AttemptState.Playing);
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = state != AttemptState.Caught;
+        ApplyCursorVisibility();
         StateChanged?.Invoke(state);
+    }
+
+    private void ApplyCursorVisibility()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = CanLeaveAttempt;
     }
 
     private void SetGameplaySuspended(bool suspended)
