@@ -450,6 +450,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 28687866}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1056275641}
   - {fileID: 851266952}
@@ -6959,6 +6961,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 307860328}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1508277818}
   - {fileID: 1484764939}
@@ -12730,6 +12734,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 596674607}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1285937167}
   - {fileID: 806819430}
@@ -15199,6 +15205,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 728401642}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 359192832}
   - {fileID: 391876751}
@@ -16046,6 +16054,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 771920512}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 360518126}
   - {fileID: 2114423378}
@@ -22041,6 +22051,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1044048242}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1430147117}
   - {fileID: 1632242968}
@@ -24339,6 +24351,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1199745093}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 14965416}
   - {fileID: 262219623}
@@ -24773,6 +24787,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1211913749}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1842920590}
   - {fileID: 762946894}
@@ -29208,6 +29224,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1428837960}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1011509309}
   - {fileID: 2030826445}
@@ -30177,6 +30195,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1477885417}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 148713927}
   - {fileID: 1051928789}
@@ -32856,6 +32876,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1664049630}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 951916382}
   - {fileID: 2014022474}
@@ -33530,6 +33552,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 1701582977}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 947964581}
   - {fileID: 1336436524}
@@ -39950,6 +39974,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MonsterRoomArea
   roomBounds: {fileID: 2060625905}
+  crouchOnEntry: 0
+  crouchOnExit: 0
   spawnPoints:
   - {fileID: 1714312652}
   - {fileID: 286306856}

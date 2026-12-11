@@ -31,6 +31,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
     );
     private NavMeshAgent agent;
     private Transform[] doorways;
+    private Dictionary<Transform, MonsterRoomArea> doorwayRooms;
     private Transform activeDoorway;
     private float approachSide;
     private bool wasBending;
@@ -73,6 +74,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
 
     private Transform[] CollectDoorways()
     {
+        doorwayRooms = new Dictionary<Transform, MonsterRoomArea>();
         if (environment == null)
             return System.Array.Empty<Transform>();
 
@@ -93,6 +95,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
                     if (!child.name.StartsWith("Port ", System.StringComparison.Ordinal))
                         continue;
                     found.Add(child);
+                    doorwayRooms[child] = room;
                     hasPorts = true;
                 }
                 if (hasPorts)
@@ -106,7 +109,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
 
     private void OnEnable()
     {
-        if (animators == null || doorways == null)
+        if (animators == null || doorways == null || doorwayRooms == null)
             Initialize();
         previousPosition = transform.position;
         activeDoorway = null;
@@ -115,7 +118,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (scareActive)
+        if (scareActive || Time.timeScale <= 0f)
             return;
 
         Vector3 movement = transform.position - previousPosition;
@@ -184,6 +187,7 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
                 || signedDistance > roomTransitionLeadDistance + 0.5f
                 || lateral > doorwayHalfWidth + 1f
                 || turningAway
+                || IsDoorwayWithoutCrouching(activeDoorway, movement)
             )
                 activeDoorway = null;
         }
@@ -264,6 +268,8 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
         {
             if (port == null || !port.gameObject.activeInHierarchy)
                 continue;
+            if (IsDoorwayWithoutCrouching(port, segment))
+                continue;
             Vector3 normal = FlatDirection(port.forward);
             float denominator = Vector3.Dot(segment, normal);
             if (Mathf.Abs(denominator) < 0.00001f)
@@ -282,6 +288,22 @@ public sealed class MonsterAnimationDriver : MonoBehaviour
             doorway = port;
         }
         return doorway != null;
+    }
+
+    private bool IsDoorwayWithoutCrouching(Transform doorway, Vector3 movement)
+    {
+        if (!doorwayRooms.TryGetValue(doorway, out MonsterRoomArea room) || room == null)
+            return false;
+
+        if (!room.CrouchOnEntry && !room.CrouchOnExit)
+            return true;
+
+        Vector3 normal = FlatDirection(doorway.forward);
+        float interiorSide = Vector3.Dot(room.Center - doorway.position, normal);
+        float direction = Vector3.Dot(movement, normal) * interiorSide;
+        return direction < -0.00001f
+            ? !room.CrouchOnExit
+            : direction > 0.00001f && !room.CrouchOnEntry;
     }
 
     private static Vector3 FlatDirection(Vector3 direction)
