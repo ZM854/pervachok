@@ -80,7 +80,7 @@ public sealed class LevelEntryBootstrap : MonoBehaviour
             notebook.ShowNotebook();
             notebook.Say(
                 returning
-                    ? "Я снова дома. Теперь можно поесть."
+                    ? "Фух, что это было?.. Интересно, а сосиска вернулась?"
                     : "Куда всё исчезло?.. Нужно найти выход."
             );
         }
