@@ -70,7 +70,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             "Мои дела",
             new Color(0.12f, 0.1f, 0.08f)
         );
-        rows = new TMP_Text[4];
+        rows = new TMP_Text[5];
         for (int i = 0; i < rows.Length; i++)
         {
             rows[i] = Text(
@@ -162,8 +162,13 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             DormitoryStoryCheckpoint.NotebookVisible = visible;
             notebook.SetActive(visible);
         }
+        // Во время звука поедания управление уже заблокировано, но отметку последнего дела ещё видно.
+        bool showCompletedMeal = returning && inventory.MealEaten;
         notebook.SetActive(
-            available && visible && input.IsGameplayInputEnabled && Time.timeScale > 0f
+            available
+                && visible
+                && (input.IsGameplayInputEnabled || showCompletedMeal)
+                && Time.timeScale > 0f
         );
         prompt.text = input.IsGameplayInputEnabled ? tutorialPrompt ?? interaction.Prompt : "";
     }
@@ -171,7 +176,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     private void Refresh()
     {
         for (int i = 0; i < rows.Length; i++)
-            rows[i].gameObject.SetActive(showCookingTasks || i == 0);
+            rows[i].gameObject.SetActive(showCookingTasks ? i < 4 || anomaly || returning : i == 0);
 
         if (!showCookingTasks)
         {
@@ -186,9 +191,8 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             "Найти кастрюлю",
             "Добыть сосиску",
             "Приготовить сосиску",
-            anomaly ? "Найти лифт"
-            : returning ? "Съесть сосиску на кухне"
-            : "Съесть сосиску",
+            "Съесть сосиску",
+            "Найти выход",
         };
         bool[] done =
         {
@@ -196,6 +200,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
             inventory.FoundSausage,
             inventory.MealPrepared,
             inventory.MealEaten,
+            returning,
         };
         for (int i = 0; i < rows.Length; i++)
         {

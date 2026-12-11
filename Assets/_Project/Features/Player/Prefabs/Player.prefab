@@ -89,6 +89,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   walkSpeed: 2.2
   sprintSpeed: 5.2
+  gravity: 20
+  maximumFallSpeed: 30
 --- !u!114 &7710928013668900150
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,6 +122,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBreathHold
   holdDuration: 5
   cooldownDuration: 2
+  sprintBreathDrainPerSecond: 1
+  recoveryDurationMultiplier: 2
 --- !u!114 &8277861162692747548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181,10 +185,50 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4718122755856771252, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: d2b14cf09883c85449708cd1e25f82f3, type: 2}
+    - target: {fileID: -4718122755856771252, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 8b982ceaf5c8fb143a06c6ca4a30b873, type: 2}
+    - target: {fileID: -4700382147390718140, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: d4ac39c9b50a7c24b9ca9b4b1ed8c4de, type: 2}
+    - target: {fileID: -4700382147390718140, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 8b982ceaf5c8fb143a06c6ca4a30b873, type: 2}
+    - target: {fileID: -4396642182433536433, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: ca042b2729dacff478a0bab5447da697, type: 2}
+    - target: {fileID: -4396642182433536433, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 8b982ceaf5c8fb143a06c6ca4a30b873, type: 2}
     - target: {fileID: 919132149155446097, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
       propertyPath: m_Name
       value: lowpoly_character_tshirt
       objectReference: {fileID: 0}
+    - target: {fileID: 1630794972795428178, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: a07fd9479f3be314a9e51b8556813b4d, type: 2}
+    - target: {fileID: 1630794972795428178, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 8b982ceaf5c8fb143a06c6ca4a30b873, type: 2}
+    - target: {fileID: 6128140153830238031, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: m_Mesh
+      value:
+      objectReference: {fileID: 4300000, guid: 99a373bf80171e14585e3603ccdf069f, type: 2}
+    - target: {fileID: 6128140153830238031, guid: bc17872bdad4d364ebe95b9d7cfbc262, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value:
+      objectReference: {fileID: 2100000, guid: 8b982ceaf5c8fb143a06c6ca4a30b873, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
