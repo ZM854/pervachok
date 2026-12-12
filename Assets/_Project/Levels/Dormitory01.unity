@@ -4290,6 +4290,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RefrigeratorInteraction
   interactionPoint: {fileID: 702877305}
+  smokeMaterial: {fileID: 2100000, guid: 8bbde50f43b3139468bb8acffc0ec83f, type: 2}
+  smokeSizeMultiplier: 10
+  smokeColor: {r: 0.2, g: 0.75, b: 0.08, a: 0.4}
 --- !u!65 &972784628
 BoxCollider:
   m_ObjectHideFlags: 0
