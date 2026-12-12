@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Показывает блокнот, единую подсказку E и постепенно появляющиеся мысли котёнка.</summary>
+[RequireComponent(typeof(KittenSpeechAudio))]
 public sealed class ObjectiveNotebook : MonoBehaviour
 {
     [SerializeField]
@@ -26,8 +27,11 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     private bool returning;
     private bool showCookingTasks;
     private string tutorialPrompt;
+    private KittenSpeechAudio speechAudio;
     public TMP_FontAsset Font => font;
     public bool Visible => visible;
+
+    private void Awake() => speechAudio = GetComponent<KittenSpeechAudio>();
 
     public void Initialize(
         PlayerInputReader reader,
@@ -150,6 +154,8 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     {
         if (storyCanvas != null)
             storyCanvas.enabled = visible;
+        if (!visible)
+            speechAudio?.StopSpeech();
     }
 
     private void Update()
@@ -214,6 +220,7 @@ public sealed class ObjectiveNotebook : MonoBehaviour
     {
         if (message != null)
             StopCoroutine(message);
+        speechAudio?.StopSpeech();
         message = StartCoroutine(Type(text, duration));
     }
 
@@ -226,6 +233,8 @@ public sealed class ObjectiveNotebook : MonoBehaviour
         for (int i = 1; i <= count; i++)
         {
             narrative.maxVisibleCharacters = i;
+            if (storyCanvas.enabled)
+                speechAudio?.PlayCharacter(narrative.textInfo.characterInfo[i - 1].character);
             yield return new WaitForSeconds(0.035f);
         }
         yield return new WaitForSeconds(duration);

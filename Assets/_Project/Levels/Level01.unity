@@ -36722,6 +36722,7 @@ GameObject:
   - component: {fileID: 1872746412}
   - component: {fileID: 1872746411}
   - component: {fileID: 1872746410}
+  - component: {fileID: 916600000000000001}
   m_Layer: 0
   m_Name: Dormitory Story
   m_TagString: Untagged
@@ -36747,6 +36748,21 @@ MonoBehaviour:
   kitchenAnchor: {fileID: 1287995771}
   notebook: {fileID: 1872746411}
   scenario: {fileID: 0}
+--- !u!114 &916600000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1872746409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bba0d0417cc497e8722e2f1754bd37c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::KittenSpeechAudio
+  pitch: 1.4
+  volume: 0.18
+  beepDuration: {x: 0.025, y: 0.065}
 --- !u!114 &1872746411
 MonoBehaviour:
   m_ObjectHideFlags: 0
