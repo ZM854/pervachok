@@ -38,6 +38,41 @@ public sealed class CookingEffects : MonoBehaviour
             ReplaceClip(!water);
         source.loop = true;
         source.Play();
+        CreateCloud(
+            point,
+            water,
+            template,
+            water ? new Color(0.85f, 0.88f, 0.9f, 0.18f) : new Color(0.15f, 0.13f, 0.12f, 0.4f),
+            1f
+        );
+    }
+
+    /// <summary>Создаёт облако без звуков готовки, увеличивая размер частиц.</summary>
+    public void BeginSmoke(Transform point, Material template, Color tint, float sizeMultiplier)
+    {
+        CreateCloud(point, false, template, tint, Mathf.Max(0.1f, sizeMultiplier));
+    }
+
+    /// <summary>Прекращает выпуск дыма; оставшиеся частицы плавно исчезают за время жизни.</summary>
+    public void FadeSmoke()
+    {
+        if (particles != null)
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+    }
+
+    private void CreateCloud(
+        Transform point,
+        bool water,
+        Material template,
+        Color tint,
+        float sizeMultiplier
+    )
+    {
+        if (particles != null)
+            Destroy(particles.gameObject);
+        if (particleMaterial != null)
+            Destroy(particleMaterial);
+
         GameObject cloud = new(water ? "Steam" : "Smoke");
         cloud.transform.SetParent(point != null ? point : transform, false);
         particles = cloud.AddComponent<ParticleSystem>();
@@ -47,10 +82,11 @@ public sealed class CookingEffects : MonoBehaviour
         main.loop = true;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 2f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.4f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
-        main.startColor = water
-            ? new Color(0.85f, 0.88f, 0.9f, 0.18f)
-            : new Color(0.15f, 0.13f, 0.12f, 0.4f);
+        main.startSize = new ParticleSystem.MinMaxCurve(
+            0.08f * sizeMultiplier,
+            0.18f * sizeMultiplier
+        );
+        main.startColor = tint;
         main.maxParticles = 50;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         var emission = particles.emission;
@@ -137,6 +173,8 @@ public sealed class CookingEffects : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (particles != null)
+            Destroy(particles.gameObject);
         if (generatedClip != null)
             Destroy(generatedClip);
         if (particleMaterial != null)
